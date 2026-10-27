@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>机场控制台 · UI 方向对比（task-4）</title>
+<style>
+/* 对比入口页：中性工作台，不偏向任何方向（系统字体、灰阶、无装饰）。
+   三块样片各自消费对应方向的 token 作用域（.s-a / .s-b / .s-c），
+   与各自预览页的 :root 定义一致。 */
+:root {
+  --bench-bg: #e9eaec;
+  --bench-card: #ffffff;
+  --bench-ink: #20242a;
+  --bench-ink-2: #5b646e;
+  --bench-ink-3: #8a929c;
+  --bench-line: #d3d6da;
+  --bench-link: #2b5fa6;
+  --bench-on-link: #ffffff;
+  --bench-r: 6px;
+  --bench-sp-1: 4px; --bench-sp-2: 8px; --bench-sp-3: 12px; --bench-sp-4: 16px; --bench-sp-5: 24px; --bench-sp-6: 32px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bench-bg); color: var(--bench-ink);
+  font: 15px/1.6 system-ui, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: var(--bench-sp-6) var(--bench-sp-5); }
+header h1 { font-size: 24px; margin: 0 0 var(--bench-sp-1); }
+header p { margin: 0 0 var(--bench-sp-5); color: var(--bench-ink-2); max-width: 76ch; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bench-sp-4); }
+@media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } }
+.dir {
+  background: var(--bench-card); border: 1px solid var(--bench-line); border-radius: var(--bench-r);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.dir-head { padding: var(--bench-sp-4); border-bottom: 1px solid var(--bench-line); }
+.dir-name { font-size: 17px; font-weight: 700; margin: 0; }
+.dir-tag { font-size: 13px; color: var(--bench-ink-3); margin-top: 2px; }
+.dir-personality { font-size: 14px; color: var(--bench-ink-2); margin: var(--bench-sp-3) 0 0; }
+.dir-diff { margin: var(--bench-sp-3) 0 0; padding: 0 0 0 var(--bench-sp-4); font-size: 13px; color: var(--bench-ink-2); }
+.dir-diff li { margin-bottom: var(--bench-sp-1); }
+.sample { padding: var(--bench-sp-4); border-bottom: 1px solid var(--bench-line); }
+.sample-label { font-size: 11px; color: var(--bench-ink-3); margin-bottom: var(--bench-sp-2); }
+.dir-foot { padding: var(--bench-sp-3) var(--bench-sp-4); margin-top: auto; }
+.open {
+  display: inline-block; text-decoration: none; font-weight: 600; font-size: 14px;
+  color: var(--bench-on-link); background: var(--bench-link); border-radius: var(--bench-r); padding: var(--bench-sp-2) var(--bench-sp-4);
+}
+.meta { font-size: 12px; color: var(--bench-ink-3); margin-top: var(--bench-sp-2); }
+.note { margin-top: var(--bench-sp-5); font-size: 13px; color: var(--bench-ink-2); }
+.note ul { margin: var(--bench-sp-2) 0 0; padding-left: var(--bench-sp-5); }
+
+/* ================= 样片 A · 控制室仪表 ================= */
+.s-a {
+  --bg: #0b1017; --panel: #121a24; --panel-raised: #17212d;
+  --line: #2a3646; --line-strong: #3b4c62;
+  --text: #e6edf5; --text-2: #9fb0c3; --text-3: #6b7f95;
+  --accent: #f0a840; --accent-ink: #171106;
+  --ok: #46c08a; --warn: #e3c64f; --danger: #e0645c; --info: #5aa7d8;
+  --warn-dim: rgba(227, 198, 79, 0.12);
+  --r-2: 4px; --r-pill: 999px;
+  font-family: "IBM Plex Sans", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  background: var(--bg); border-radius: var(--r-2); padding: var(--bench-sp-3); color: var(--text);
+}
+.s-a .btn { display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--bench-sp-3); font: 500 12px/1 inherit; border-radius: var(--r-2); cursor: pointer; background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+.s-a .badge { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border: 1px solid var(--warn); border-radius: var(--r-2); background: var(--warn-dim); color: var(--warn); font-size: 12px; }
+.s-a .dot { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--warn); }
+.s-a table { width: 100%; border-collapse: collapse; margin-top: var(--bench-sp-3); font-size: 12px; background: var(--panel); border: 1px solid var(--line); }
+.s-a th { text-align: left; color: var(--text-3); font-size: 11px; padding: 6px 8px; border-bottom: 1px solid var(--line-strong); }
+.s-a td { padding: 8px; border-bottom: 1px solid var(--line); color: var(--text-2); }
+.s-a td strong { color: var(--text); font-weight: 500; }
+.s-a .mono { font-family: "JetBrains Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+/* ================= 样片 B · 安静账本 ================= */
+.s-b {
+  --paper: #f6f5f1; --card: #ffffff; --ink: #1f242b; --ink-2: #566069; --ink-3: #8b949e;
+  --hair: #e6e3dc; --hair-2: #d8d4cb; --link: #1f4e8c; --on-primary: #ffffff;
+  --ok: #2e7d4f; --warn: #9a6b12; --danger: #b3382f; --info: #2f6ba3;
+  --r-2: 6px; --r-pill: 999px;
+  font-family: "Source Sans 3", "Noto Sans SC", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  background: var(--paper); border: 1px solid var(--hair); border-radius: var(--r-2); padding: var(--bench-sp-3); color: var(--ink);
+}
+.s-b .btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--bench-sp-4); font: 600 13px/1 inherit; border-radius: var(--r-2); cursor: pointer; background: var(--link); color: var(--on-primary); border: 1px solid var(--link); }
+.s-b .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--warn); }
+.s-b .dot { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--warn); }
+.s-b table { width: 100%; border-collapse: collapse; margin-top: var(--bench-sp-3); font-size: 13px; background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-2); }
+.s-b th { text-align: left; color: var(--ink-3); font-size: 11px; padding: 8px 10px; border-bottom: 1px solid var(--hair-2); }
+.s-b td { padding: 10px; border-bottom: 1px solid var(--hair); color: var(--ink-2); vertical-align: top; }
+.s-b td strong { color: var(--ink); font-weight: 600; }
+.s-b .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+.s-b .expiry { display: inline-flex; align-items: center; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 11px; border: 1px solid var(--warn); border-radius: var(--r-pill); padding: 1px 10px; color: var(--warn); }
+
+/* ================= 样片 C · 工程原生 ================= */
+.s-c {
+  --bg: #15181c; --panel: #1a1e23; --panel-2: #20252b;
+  --line: #3a424c; --line-2: #4d5865;
+  --text: #d8dee5; --text-2: #9aa4af; --text-3: #6a7480;
+  --ok: #57c98a; --warn: #e0b64f; --danger: #ef6a5e; --info: #64aee0;
+  --r-1: 2px;
+  font-family: system-ui, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-1); padding: var(--bench-sp-3); color: var(--text);
+}
+.s-c .btn { display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--bench-sp-3); font: 600 11px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; border-radius: var(--r-1); cursor: pointer; background: var(--text); color: var(--bg); border: 1px solid var(--text); }
+.s-c .badge { display: inline-flex; align-items: center; gap: 6px; min-height: 20px; padding: 0 8px; border: 1px solid var(--danger); border-radius: 0; color: var(--danger); font: 500 11px/1 ui-monospace, Consolas, monospace; background: var(--panel); }
+.s-c .dot { width: 8px; height: 8px; background: var(--danger); }
+.s-c table { width: 100%; border-collapse: collapse; margin-top: var(--bench-sp-3); font-size: 12px; background: var(--panel); border: 1px solid var(--line); }
+.s-c th { text-align: left; color: var(--text-2); font: 600 11px/1 ui-monospace, Consolas, monospace; padding: 6px 8px; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line); }
+.s-c th:last-child { border-right: none; }
+.s-c td { padding: 8px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); color: var(--text-2); }
+.s-c td:last-child { border-right: none; }
+.s-c td strong { color: var(--text); font-family: ui-monospace, Consolas, monospace; }
+.s-c .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>机场控制台 · 三款设计方向对比</h1>
+    <p>task-4 预览。三款方向风格明显不同，均基于三份评审报告（visual / motion / ia）的根因与方向种子构建：真实产品语义内容（节点/任务/发布/统计），token 作为真约束（每页自动扫描证明组件层零硬编码色值），入场动画首帧门控（M1 正确做法演示），全部尊重 prefers-reduced-motion。点开每款查看 token 面板、组件全套、动画演示区与设计契约。</p>
+  </header>
+
+  <div class="grid">
+    <!-- ============ A ============ -->
+    <article class="dir">
+      <div class="dir-head">
+        <h2 class="dir-name">A · 控制室仪表</h2>
+        <div class="dir-tag">Instrument Console · 深色</div>
+        <p class="dir-personality">性格：冷静、可信，像飞行仪表而非营销页——注意力只被「可操作」和「异常」牵引。</p>
+        <ul class="dir-diff">
+          <li>实色不透明面板 + 清晰描边，全站零阴影零渐变零辉光</li>
+          <li>JetBrains Mono 承担一切数字/ID/时间，纵向可比对</li>
+          <li>单一琥珀强调，只用于可操作项；状态四语义（点+词+描边）严格分工</li>
+          <li>4px 基线间距节奏；7 档字号</li>
+          <li>动效：克制功能型——按压 :active、120–160ms 状态切换、运行态真实脉冲</li>
+        </ul>
+      </div>
+      <div class="sample">
+        <div class="sample-label">最小样片：按钮 + 状态徽章 + 一行表格</div>
+        <div class="s-a">
+          <button class="btn" type="button">纳管新节点</button>
+          <span class="badge" style="margin-left: 8px"><span class="dot"></span>降级</span>
+          <table>
+            <thead><tr><th>节点</th><th>状态</th><th>到期</th></tr></thead>
+            <tbody><tr>
+              <td><strong>sg-relay-02</strong><br /><span class="mono">node_2b8d41</span></td>
+              <td>业务入口不通 · TCP 超时</td>
+              <td class="mono">剩 5 天</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dir-foot">
+        <a class="open" href="./direction-a-instrument.html">打开方向 A</a>
+        <div class="meta">webfont 演示加载（生产改自托管子集）· 深色第一公民</div>
+      </div>
+    </article>
+
+    <!-- ============ B ============ -->
+    <article class="dir">
+      <div class="dir-head">
+        <h2 class="dir-name">B · 安静账本</h2>
+        <div class="dir-tag">Quiet Ledger · 浅色</div>
+        <p class="dir-personality">性格：像一份排版良好的运维台账——扫读零摩擦，读一天不累。</p>
+        <ul class="dir-diff">
+          <li>浅色纸感第一公民：白卡 + 墨字 + 发丝分隔线</li>
+          <li>分组靠留白与缩进，不靠边框卡片套娃；阴影只给浮层</li>
+          <li>状态 = 小实心点 + 词，彩色胶囊海清零；到期用中性描边 chip</li>
+          <li>单一深蓝承担全部链接与主操作；6 档字号；中文正常字距</li>
+          <li>动效：流畅反馈型——消息条滑入、行展开高度过渡、柔和 200–280ms</li>
+        </ul>
+      </div>
+      <div class="sample">
+        <div class="sample-label">最小样片：按钮 + 状态徽章 + 一行表格</div>
+        <div class="s-b">
+          <button class="btn" type="button">纳管新节点</button>
+          <span class="status" style="margin-left: 12px"><span class="dot"></span>降级</span>
+          <table>
+            <thead><tr><th>节点</th><th>状态</th><th>到期</th></tr></thead>
+            <tbody><tr>
+              <td><strong>sg-relay-02</strong><br /><span class="mono">node_2b8d41</span></td>
+              <td>业务入口不通 · TCP 超时</td>
+              <td><span class="expiry">剩 5 天</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dir-foot">
+        <a class="open" href="./direction-b-ledger.html">打开方向 B</a>
+        <div class="meta">webfont 演示加载（生产改自托管子集）· 浅色第一公民</div>
+      </div>
+    </article>
+
+    <!-- ============ C ============ -->
+    <article class="dir">
+      <div class="dir-head">
+        <h2 class="dir-name">C · 工程原生</h2>
+        <div class="dir-tag">Terminal-native Ops · 石墨</div>
+        <p class="dir-personality">性格：粗粝、快、工具感——为每天用八小时的人设计，界面退到任务后面。</p>
+        <ul class="dir-diff">
+          <li>诚实系统字体栈：不声明任何未加载 webfont，file:// 与生产渲染一致</li>
+          <li>结构外露：可见列线、规则线、等宽对齐；统计做成 statline 不做卡</li>
+          <li>近直角（0/2/4px）、零阴影零模糊；表格是主角，卡片只留给独立操作对象</li>
+          <li>无品牌强调色：色彩只服务状态，info 兼任焦点环与 caret</li>
+          <li>动效：克制功能型 + 终端味——焦点环、caret 反馈、状态行内联刷新、steps 机械 shimmer</li>
+        </ul>
+      </div>
+      <div class="sample">
+        <div class="sample-label">最小样片：按钮 + 状态徽章 + 一行表格</div>
+        <div class="s-c">
+          <button class="btn" type="button">纳管新节点</button>
+          <span class="badge" style="margin-left: 8px"><span class="dot"></span>异常</span>
+          <table>
+            <thead><tr><th>节点</th><th>状态</th><th>到期</th></tr></thead>
+            <tbody><tr>
+              <td><strong>jp-tokyo-03</strong><br /><span class="mono">node_c91e77</span></td>
+              <td>管理链路不通 · SSH 握手超时</td>
+              <td class="mono">已过期 3 天</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dir-foot">
+        <a class="open" href="./direction-c-native.html">打开方向 C</a>
+        <div class="meta">零字体资产成本 · 深色石墨</div>
+      </div>
+    </article>
+  </div>
+
+  <div class="note">
+    <strong>怎么对比</strong>：三款页结构相同（token 面板 → 统计 → 组件全套 → 6 行真实节点台账 → 动画演示区 → 设计契约），请横向比较同一组件在三款里的表达。每页动画演示区都有「模拟重渲染」按钮——这是评审 M1（fade-up 重放闪跳）的修复姿势演示。
+    <ul>
+      <li>硬约束核对：每页 token 面板右上角有自动扫描结果，组件层硬编码色值应为 0 处。</li>
+      <li>A/B 的 Google Fonts 仅为演示；生产落地改为 public/fonts/ 自托管 woff2 子集（页内已注明）。C 纯系统栈。</li>
+      <li>本目录全部为新增预览文件，未改动任何现有产品文件。</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
