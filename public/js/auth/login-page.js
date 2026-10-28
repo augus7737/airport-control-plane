@@ -27,7 +27,7 @@ const routeLabels = [
 function resolveTargetLabel(nextPath) {
   const normalized = normalizeNextPath(nextPath, window);
   const matched = routeLabels.find(([prefix]) => prefix === "/" ? normalized === "/" : normalized.startsWith(prefix));
-  return matched ? matched[1] : "控制台页面";
+  return matched ? matched[1] : "系统页面";
 }
 
 function setMessage(text, tone = "muted") {
@@ -45,7 +45,7 @@ function setSubmitting(submitting) {
     return;
   }
   button.disabled = submitting;
-  button.textContent = submitting ? "登录中..." : "登录控制台";
+  button.textContent = submitting ? "验证中..." : "登录";
 }
 
 async function bootstrapLoginPage() {
@@ -89,7 +89,7 @@ async function bootstrapLoginPage() {
       window.location.assign(nextPath || "/");
     } catch (error) {
       if (error?.status === 404) {
-        setMessage("控制面登录接口尚未接通，请先完成后端鉴权实现。", "error");
+        setMessage("登录服务暂不可用，请稍后重试。", "error");
       } else if (error?.status === 429) {
         setMessage("登录尝试过于频繁，请稍后再试。", "error");
       } else {

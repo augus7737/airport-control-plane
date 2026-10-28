@@ -481,7 +481,8 @@ export function createOperatorSessionAuth(options = {}) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>登录控制台</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>系统登录</title>
     <style>
       :root {
         color-scheme: light;
@@ -590,9 +591,9 @@ export function createOperatorSessionAuth(options = {}) {
   </head>
   <body>
     <main class="login-shell">
-      <p class="eyebrow">Airport Control Plane</p>
-      <h1>登录控制台</h1>
-      <p class="subtitle">控制面页面与运营接口现已启用会话鉴权。登录后会写入本地会话 Cookie。</p>
+      <p class="eyebrow">Authorized Access</p>
+      <h1>系统登录</h1>
+      <p class="subtitle">此页面仅供授权人员使用。请输入有效凭据继续。</p>
       <form id="login-form">
         <input type="hidden" name="next" value="${safeNextPath}" />
         <label>
@@ -604,9 +605,9 @@ export function createOperatorSessionAuth(options = {}) {
           <input type="password" name="password" autocomplete="current-password" placeholder="请输入密码" required />
         </label>
         <div class="message" id="login-message">${safeErrorMessage}</div>
-        <button type="submit" id="login-submit">进入控制台</button>
+        <button type="submit" id="login-submit">登录</button>
       </form>
-      <p class="hint">建议尽快通过环境变量配置正式账号密码，不要长期使用临时凭据。</p>
+      <p class="hint">请勿在公共设备上保存登录信息。</p>
     </main>
     <script>
       const form = document.getElementById("login-form");

@@ -92,8 +92,8 @@ export function createShellTemplateModule(dependencies) {
             </svg>
           </div>
           <div>
-            <h1>机场控制台</h1>
-            <p>节点台账、链路与纳管控制台</p>
+            <h1>系统管理</h1>
+            <p>基础设施与运维工作台</p>
           </div>
         </div>
         ${navHtml}

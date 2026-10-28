@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>登录 | 机场控制台</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>系统登录</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/js/shared/theme-bootstrap.js"></script>
     <link rel="stylesheet" href="/styles.css" />
@@ -31,24 +32,24 @@
               </svg>
             </div>
             <div>
-              <p class="login-kicker">Control Plane</p>
-              <h1>登录机场控制台</h1>
+              <p class="login-kicker">Authorized Access</p>
+              <h1>系统登录</h1>
               <p class="login-intro">
-                集中管理节点、批量下发系统模板、执行运维动作，并在登录后自动回到你刚才的页面。
+                此页面仅供授权人员使用。请输入有效凭据继续。
               </p>
             </div>
           </div>
 
           <div class="login-side-grid">
             <article class="login-side-card">
-              <span class="login-side-label">统一入口</span>
-              <strong>节点纳管、巡检、模板下发</strong>
-              <p>所有控制动作仍走同一套控制面，不影响节点 bootstrap 链路。</p>
+              <span class="login-side-label">访问控制</span>
+              <strong>仅限授权访问</strong>
+              <p>所有访问均需通过身份验证。</p>
             </article>
             <article class="login-side-card">
-              <span class="login-side-label">会话保护</span>
-              <strong>401 自动回跳登录页</strong>
-              <p>登录失效后自动带上 `next` 参数，回到原来的节点详情或终端页面。</p>
+              <span class="login-side-label">会话安全</span>
+              <strong>会话状态自动校验</strong>
+              <p>登录状态失效后需要重新验证身份。</p>
             </article>
           </div>
         </div>
@@ -93,9 +94,9 @@
             </div>
           </details>
           <div class="login-panel-head">
-            <span class="eyebrow">管理员登录</span>
-            <h2>继续进入控制台</h2>
-            <p>登录后返回：<strong id="login-next-value">总览</strong></p>
+            <span class="eyebrow">身份验证</span>
+            <h2>请输入登录信息</h2>
+            <p>验证通过后进入系统。</p>
           </div>
 
           <form id="login-form" class="login-form" novalidate>
@@ -122,15 +123,15 @@
             </label>
 
             <button class="button primary login-submit" id="login-submit" type="submit">
-              登录控制台
+              登录
             </button>
             <p class="login-message" id="login-message" aria-live="polite"></p>
           </form>
 
           <div class="login-panel-foot">
             <div class="login-foot-item">
-              <span>登录态与返回策略</span>
-              <strong>同域 Cookie 会话，按 next 回到原页面</strong>
+              <span>安全提示</span>
+              <strong>请勿在公共设备上保存登录信息</strong>
             </div>
           </div>
         </section>
