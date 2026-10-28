@@ -989,7 +989,9 @@ function setupMobileNavigation() {
 }
 
 async function startApp() {
-  const session = await requireOperatorSession({ windowRef: window });
+  const session = window.__AIRPORT_OPERATOR_SESSION__
+    || await requireOperatorSession({ windowRef: window });
+  delete window.__AIRPORT_OPERATOR_SESSION__;
   if (session === null) {
     return;
   }

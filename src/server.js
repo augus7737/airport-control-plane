@@ -3749,6 +3749,7 @@ const server = createServer(createSafeRequestHandler(async (request, reply) => {
       publicDir,
       readFile,
       stat,
+      acceptEncoding: request.headers["accept-encoding"],
       textResponse:
         request.method === "HEAD"
           ? (headReply, statusCode, contentType) => {

@@ -15,6 +15,8 @@ npm-debug.log*
 *.sqlite
 *.sqlite3
 dist/
+!public/dist/
+!public/dist/**
 coverage/
 data-prod/
 .playwright-cli/

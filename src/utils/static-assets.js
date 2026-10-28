@@ -30,10 +30,16 @@ export async function serveStaticFile(reply, filePath, contentType, deps = {}) {
   const textResponseImpl = deps.textResponse;
 
   try {
-    const file = await readFileImpl(filePath, "utf8");
+    const file = deps.binary
+      ? await readFileImpl(filePath)
+      : await readFileImpl(filePath, "utf8");
     // 页面、样式、脚本都是同源裸文件，缓存住就会让改完 UI 的运营看到旧版式；
     // 控制面是低并发内网工具，no-cache 换来的正确性比省几个请求更值。
     reply.setHeader?.("cache-control", "no-cache");
+    if (deps.contentEncoding) {
+      reply.setHeader?.("content-encoding", deps.contentEncoding);
+      reply.setHeader?.("vary", "Accept-Encoding");
+    }
     textResponseImpl(reply, 200, contentType, file);
     return true;
   } catch {
@@ -75,6 +81,22 @@ export async function servePublicAsset(reply, pathname, deps = {}) {
     const info = await statImpl(assetPath);
     if (!info.isFile()) {
       return false;
+    }
+
+    if (/\bgzip\b/i.test(deps.acceptEncoding || "")) {
+      const compressedPath = `${assetPath}.gz`;
+      try {
+        const compressedInfo = await statImpl(compressedPath);
+        if (compressedInfo.isFile()) {
+          return await serveStaticFile(reply, compressedPath, contentTypeForPath(assetPath), {
+            ...deps,
+            binary: true,
+            contentEncoding: "gzip",
+          });
+        }
+      } catch {
+        // 没有预压缩产物时继续返回原文件。
+      }
     }
 
     return await serveStaticFile(reply, assetPath, contentTypeForPath(assetPath), deps);
