@@ -11,6 +11,7 @@ import {
   DEFAULT_CURRENCY,
   renderCurrencyOptions,
 } from "../shared/currency-options.js";
+import { confirmDialog } from "../components/feedback.js";
 
 function splitCommaList(value) {
   return [...new Set(
@@ -61,7 +62,6 @@ export function createProvidersPageModule(dependencies) {
     statusClassName,
     statusText,
     updateProvider,
-    windowRef,
   } = dependencies;
 
   const emptyCollection = Object.freeze([]);
@@ -300,10 +300,14 @@ export function createProvidersPageModule(dependencies) {
     }
 
     const boundNodeCount = getBoundNodeCount(provider.id);
-    const confirmText = boundNodeCount > 0
-      ? `确认删除云厂商“${provider.name}”吗？该厂商下还有 ${boundNodeCount} 台节点，未解绑前无法删除。`
-      : `确认删除云厂商“${provider.name}”吗？`;
-    const confirmed = windowRef.confirm(confirmText);
+    const confirmed = await confirmDialog({
+      title: "删除云厂商",
+      message: boundNodeCount > 0
+        ? `确认删除云厂商“${provider.name}”吗？该厂商下还有 ${boundNodeCount} 台节点，未解绑前无法删除。`
+        : `确认删除云厂商“${provider.name}”吗？`,
+      confirmLabel: "删除",
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }

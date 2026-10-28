@@ -1,3 +1,5 @@
+import { confirmDialog, showToast } from "../components/feedback.js";
+
 export function createNodeDetailActionsModule(dependencies) {
   const {
     appState,
@@ -71,13 +73,15 @@ export function createNodeDetailActionsModule(dependencies) {
   async function deleteManagedNode(nodeId, options = {}) {
     const node = appState.nodes.find((item) => item.id === nodeId);
     if (!node) {
-      windowRef.alert("当前节点不存在或已删除。");
+      showToast("当前节点不存在或已删除。", { tone: "warn" });
       return false;
     }
 
-    const confirmed = windowRef.confirm(
-      `确定删除节点 ${getNodeDisplayName(node)} 吗？\n\n这会同时移除该节点的探测记录、任务记录、关联终端会话，以及相关执行历史中的该节点条目。此操作不可恢复。`,
-    );
+    const confirmed = await confirmDialog({
+      title: "删除节点",
+      message: `确定删除节点 ${getNodeDisplayName(node)} 吗？这会同时移除该节点的探测记录、任务记录、关联终端会话，以及相关执行历史中的该节点条目。此操作不可恢复。`,
+      danger: true,
+    });
     if (!confirmed) {
       return false;
     }
@@ -99,10 +103,10 @@ export function createNodeDetailActionsModule(dependencies) {
 
       await refreshRuntimeData();
       renderCurrentContent();
-      windowRef.alert("节点已删除，列表与关联记录已同步更新。");
+      showToast("节点已删除，列表与关联记录已同步更新。", { tone: "ok" });
       return true;
     } catch (error) {
-      windowRef.alert(error instanceof Error ? error.message : "删除失败");
+      showToast(error instanceof Error ? error.message : "删除失败", { tone: "danger" });
       return false;
     }
   }
@@ -113,7 +117,7 @@ export function createNodeDetailActionsModule(dependencies) {
       topbarDeleteButton.onclick = async () => {
         const node = getCurrentNode(appState.nodes);
         if (!node) {
-          windowRef.alert("当前节点不存在。");
+          showToast("当前节点不存在。", { tone: "warn" });
           return;
         }
 
@@ -270,14 +274,15 @@ export function createNodeDetailActionsModule(dependencies) {
         }
 
         renderCurrentContent();
-        windowRef.alert(
+        showToast(
           result.summary ||
             `手动复探完成：${statusText(result.node?.status)} / 健康分 ${result.node?.health_score ?? "-"}`,
+          { tone: "ok" },
         );
       } catch (error) {
         probeButton.disabled = false;
         probeButton.textContent = originalLabel;
-        windowRef.alert(error instanceof Error ? error.message : "探测失败");
+        showToast(error instanceof Error ? error.message : "探测失败", { tone: "danger" });
       }
     });
 
@@ -302,15 +307,16 @@ export function createNodeDetailActionsModule(dependencies) {
 
           renderCurrentContent();
           scheduleDiagnosticPoll(node.id);
-          windowRef.alert(
+          showToast(
             profile === "deep"
               ? "深度诊断已提交，控制面会先做资源保护预检，再尝试生成网络质量报告。"
               : "轻量诊断已提交，控制面会尝试生成硬件和 IP 质量报告。",
+            { tone: "ok" },
           );
         } catch (error) {
           button.disabled = false;
           button.textContent = originalLabel;
-          windowRef.alert(error instanceof Error ? error.message : "诊断提交失败");
+          showToast(error instanceof Error ? error.message : "诊断提交失败", { tone: "danger" });
         }
       });
     };

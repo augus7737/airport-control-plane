@@ -1,5 +1,6 @@
 import { createPlatformSshPresentationModule } from "./platform-ssh-presentation.js";
 import { createProvisioningCommandModule } from "./provisioning-commands.js";
+import { showToast } from "../components/feedback.js";
 
 export function createProvisioningModalsModule(dependencies) {
   const {
@@ -398,11 +399,12 @@ export function createProvisioningModalsModule(dependencies) {
           clickEvent.currentTarget.textContent = ok ? "已复制令牌" : "复制失败";
         });
 
+        showToast(`注册令牌已创建：${result.token.label || result.token.id}`, { tone: "ok" });
         form.reset();
       } catch (error) {
-        message.innerHTML = `<div class="message error">${
-          error instanceof Error ? error.message : "创建失败"
-        }</div>`;
+        const failureText = error instanceof Error ? error.message : "创建失败";
+        message.innerHTML = `<div class="message error">${failureText}</div>`;
+        showToast(failureText, { tone: "danger" });
       }
     });
 

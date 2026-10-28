@@ -1,3 +1,4 @@
+import "./js/components/feedback.js";
 import {
   daysUntil,
   escapeHtml,
@@ -801,29 +802,29 @@ const navGroups = [
   {
     label: "节点运维",
     items: [
-      { key: "overview", label: "总览", href: "/" },
-      { key: "nodes", label: "节点清单", href: "/nodes.html" },
-      { key: "terminal", label: "运维终端", href: "/terminal.html" },
-      { key: "tasks", label: "任务中心", href: "/tasks.html" },
-      { key: "metrics", label: "节点监控", href: "/metrics.html" },
+      { key: "overview", label: "总览", href: "/", icon: "gauge" },
+      { key: "nodes", label: "节点清单", href: "/nodes.html", icon: "server" },
+      { key: "terminal", label: "运维终端", href: "/terminal.html", icon: "terminal" },
+      { key: "tasks", label: "任务中心", href: "/tasks.html", icon: "tasks" },
+      { key: "metrics", label: "节点监控", href: "/metrics.html", icon: "pulse" },
     ],
   },
   {
     label: "配置发布",
     items: [
-      { key: "tokens", label: "注册令牌", href: "/tokens.html" },
-      { key: "access-users", label: "接入用户", href: "/access-users.html" },
-      { key: "proxy-profiles", label: "协议模板", href: "/proxy-profiles.html" },
-      { key: "releases", label: "发布中心", href: "/releases.html" },
+      { key: "tokens", label: "注册令牌", href: "/tokens.html", icon: "key" },
+      { key: "access-users", label: "接入用户", href: "/access-users.html", icon: "users" },
+      { key: "proxy-profiles", label: "协议模板", href: "/proxy-profiles.html", icon: "sliders" },
+      { key: "releases", label: "发布中心", href: "/releases.html", icon: "send" },
     ],
   },
   {
     label: "系统管理",
     items: [
-      { key: "system-users", label: "系统用户", href: "/system-users.html" },
-      { key: "system-templates", label: "系统模板", href: "/system-templates.html" },
-      { key: "routes", label: "中转拓扑", href: "/routes.html" },
-      { key: "providers", label: "云厂商", href: "/providers.html" },
+      { key: "system-users", label: "系统用户", href: "/system-users.html", icon: "user" },
+      { key: "system-templates", label: "系统模板", href: "/system-templates.html", icon: "layers" },
+      { key: "routes", label: "中转拓扑", href: "/routes.html", icon: "network" },
+      { key: "providers", label: "云厂商", href: "/providers.html", icon: "cloud" },
     ],
   },
 ];
@@ -972,6 +973,21 @@ function setupLogoutAction() {
   });
 }
 
+function setupMobileNavigation() {
+  const sidebar = document.querySelector(".sidebar");
+  const toggle = document.getElementById("mobile-nav-toggle");
+  if (!sidebar || !toggle || toggle.dataset.bound === "true") {
+    return;
+  }
+
+  toggle.dataset.bound = "true";
+  toggle.addEventListener("click", () => {
+    const open = sidebar.classList.toggle("mobile-nav-open");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "收起" : "菜单";
+  });
+}
+
 async function startApp() {
   const session = await requireOperatorSession({ windowRef: window });
   if (session === null) {
@@ -983,6 +999,7 @@ async function startApp() {
     setupThemePreferenceControls();
     syncOperatorSessionChrome(session);
     setupLogoutAction();
+    setupMobileNavigation();
   } catch (error) {
     if (error?.status === 401 || error?.code === "UNAUTHORIZED") {
       return;

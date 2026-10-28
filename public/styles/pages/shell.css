@@ -1,32 +1,34 @@
+/* 节点 Shell 页（docs/design-apple.md）：终端恒深色岛（--terminal-* token），页面标度全走 token。 */
+
 body[data-page="shell"] .page-hero {
   display: none;
 }
 
 body[data-page="shell"] .content {
-  padding: 22px;
+  padding: var(--sp-5);
 }
 
 body[data-page="shell"] .topbar {
-  margin-bottom: 14px;
+  margin-bottom: var(--sp-4);
 }
 
 body[data-page="shell"] .shell-page-head {
   display: grid;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
 }
 
 body[data-page="shell"] .shell-page-head-main {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--sp-4);
 }
 
 body[data-page="shell"] .shell-page-breadcrumb {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 body[data-page="shell"] .shell-page-breadcrumb strong,
@@ -36,27 +38,28 @@ body[data-page="shell"] .shell-page-breadcrumb a:hover {
 
 body[data-page="shell"] .shell-page-head h3 {
   margin: 0;
-  font-size: 28px;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-6);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 body[data-page="shell"] .shell-page-head p {
-  margin: 8px 0 0;
+  margin: var(--sp-2) 0 0;
   max-width: 780px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-2);
   line-height: 1.55;
 }
 
 body[data-page="shell"] .shell-page-head-actions {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
 body[data-page="shell"] #node-terminal {
-  margin-top: 6px;
+  margin-top: var(--sp-2);
 }
 
 body[data-page="shell"] #node-terminal.workspace {
@@ -65,11 +68,11 @@ body[data-page="shell"] #node-terminal.workspace {
 
 body[data-page="shell"] #node-terminal .aside-stack > .panel:first-child {
   position: sticky;
-  top: 16px;
+  top: var(--sp-4);
 }
 
 body[data-page="shell"] .single-terminal-window {
-  margin-top: 10px;
+  margin-top: var(--sp-3);
   height: clamp(360px, 62vh, 620px);
 }
 
@@ -79,13 +82,13 @@ body[data-page="shell"] .single-terminal-window .terminal-screen {
 }
 
 body[data-page="shell"] .single-terminal-window.shell-interactive {
-  border-color: rgba(56, 189, 248, 0.28);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.08);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 body[data-page="shell"] .terminal-screen-xterm {
   display: none;
-  padding: 12px;
+  padding: var(--sp-3);
   min-height: 0;
   height: 100%;
   overflow: hidden;
@@ -100,7 +103,7 @@ body[data-page="shell"] .single-terminal-window.shell-xterm-ready #node-shell-sc
 }
 
 body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-viewport {
-  border-radius: 0 0 18px 18px;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
 }
 
 body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm,
@@ -110,7 +113,7 @@ body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-screen-
 
 body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-screen,
 body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-helpers {
-  inset-inline: 12px !important;
+  inset-inline: var(--sp-3) !important;
 }
 
 @media (max-width: 980px) {

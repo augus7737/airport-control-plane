@@ -1,3 +1,5 @@
+import { confirmDialog, promptDialog, showToast } from "../components/feedback.js";
+
 export function createTokensPageModule(dependencies) {
   const {
     appState,
@@ -198,9 +200,12 @@ export function createTokensPageModule(dependencies) {
         }
 
         if (nextStatus === "disabled") {
-          const confirmed = windowRef.confirm(
-            `确认停用令牌“${token.label || token.id}”吗？停用后该令牌无法再注册新节点，已注册节点不受影响。`,
-          );
+          const confirmed = await confirmDialog({
+            title: "停用注册令牌",
+            message: `确认停用令牌“${token.label || token.id}”吗？停用后该令牌无法再注册新节点，已注册节点不受影响。`,
+            confirmLabel: "停用",
+            danger: true,
+          });
           if (!confirmed) {
             return;
           }
@@ -225,10 +230,16 @@ export function createTokensPageModule(dependencies) {
           }
 
           upsertBootstrapToken(result.token);
+          showToast(
+            nextStatus === "disabled"
+              ? `已停用令牌“${token.label || token.id}”`
+              : `已启用令牌“${token.label || token.id}”`,
+            { tone: "ok" },
+          );
           renderCurrentContent();
         } catch (error) {
           event.currentTarget.disabled = false;
-          windowRef.alert(error instanceof Error ? error.message : "更新失败");
+          showToast(error instanceof Error ? error.message : "更新失败", { tone: "danger" });
         }
       });
     });
@@ -242,14 +253,21 @@ export function createTokensPageModule(dependencies) {
         }
 
         const currentValue = token.max_uses ?? "";
-        const input = windowRef.prompt("输入新的最大使用次数（留空表示不限）：", String(currentValue));
+        const input = await promptDialog({
+          title: "调整令牌使用上限",
+          message: `令牌“${token.label || token.id}”当前已用 ${token.uses ?? 0} 次。输入新的最大使用次数，留空表示不限。`,
+          inputType: "number",
+          placeholder: "留空表示不限",
+          defaultValue: String(currentValue),
+          confirmLabel: "保存",
+        });
         if (input === null) {
           return;
         }
 
         const nextMaxUses = input.trim() === "" ? null : Number(input.trim());
         if (nextMaxUses !== null && (!Number.isFinite(nextMaxUses) || nextMaxUses < 0)) {
-          windowRef.alert("请输入有效的非负整数，或留空表示不限。");
+          showToast("请输入有效的非负整数，或留空表示不限。", { tone: "warn" });
           return;
         }
 
@@ -272,10 +290,11 @@ export function createTokensPageModule(dependencies) {
           }
 
           upsertBootstrapToken(result.token);
+          showToast("令牌最大使用次数已更新", { tone: "ok" });
           renderCurrentContent();
         } catch (error) {
           event.currentTarget.disabled = false;
-          windowRef.alert(error instanceof Error ? error.message : "更新失败");
+          showToast(error instanceof Error ? error.message : "更新失败", { tone: "danger" });
         }
       });
     });

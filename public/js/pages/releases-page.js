@@ -3,6 +3,7 @@ import {
   formatCurrencyTotals,
 } from "../shared/cost-formatters.js";
 import { getReleaseReachability } from "../shared/core-formatters.js";
+import { confirmDialog, showToast } from "../components/feedback.js";
 
 function createEmptyGroupDraft() {
   return {
@@ -30,7 +31,6 @@ export function createReleasesPageModule(dependencies) {
     statusClassName,
     statusText,
     updateNodeGroup,
-    windowRef,
   } = dependencies;
 
   const state = {
@@ -257,7 +257,12 @@ export function createReleasesPageModule(dependencies) {
     if (!group) {
       return;
     }
-    const confirmed = windowRef.confirm(`确认删除节点组“${group.name || group.id}”吗？`);
+    const confirmed = await confirmDialog({
+      title: "删除节点组",
+      message: `确认删除节点组“${group.name || group.id}”吗？`,
+      confirmLabel: "删除",
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }
@@ -291,23 +296,27 @@ export function createReleasesPageModule(dependencies) {
     const summary = getReleaseSummary(release);
     const effective = getEffectiveReleaseByProfile().get(release.profile_id) || null;
     const delta = buildRollbackUserDelta(release, effective);
-    const lines = [
-      `确认把协议模板「${getProfileName(release.profile_id)}」回滚到 ${release.version || release.id}？`,
-      "",
+    const detailLines = [
       `目标发布：${release.title || release.id} · ${formatDateTime(release.created_at)} · ${Number(
         summary.landing_node_count || summary.total_nodes || 0,
       )} 台节点`,
       `当前生效：${effective?.version || effective?.id || "无"}`,
     ];
     if (delta.lost.length) {
-      lines.push(`注意：回滚后这些接入用户会暂时拿不到配置：${delta.lost.join("、")}`);
+      detailLines.push(`注意：回滚后这些接入用户会暂时拿不到配置：${delta.lost.join("、")}`);
     }
     if (delta.restored.length) {
-      lines.push(`回滚后会重新启用：${delta.restored.join("、")}`);
+      detailLines.push(`回滚后会重新启用：${delta.restored.join("、")}`);
     }
-    lines.push("回滚会重新下发目标发布存储的配置，并生成一条新的发布记录。");
+    detailLines.push("回滚会重新下发目标发布存储的配置，并生成一条新的发布记录。");
 
-    if (!windowRef.confirm(lines.join("\n"))) {
+    const confirmed = await confirmDialog({
+      title: `回滚到 ${release.version || release.id}`,
+      message: `确认把协议模板「${getProfileName(release.profile_id)}」回滚到 ${release.version || release.id}？${detailLines.join(" ")}`,
+      confirmLabel: "回滚",
+      danger: true,
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -1050,7 +1059,7 @@ export function createReleasesPageModule(dependencies) {
       };
 
       if (!payload.name) {
-        windowRef.alert("请先填写节点组名称。");
+        showToast("请先填写节点组名称。", { tone: "danger" });
         return;
       }
 
@@ -1128,22 +1137,22 @@ export function createReleasesPageModule(dependencies) {
       };
 
       if (!payload.title) {
-        windowRef.alert("请先填写发布标题。");
+        showToast("请先填写发布标题。", { tone: "danger" });
         return;
       }
 
       if (!payload.profile_id) {
-        windowRef.alert("请先选择协议模板。");
+        showToast("请先选择协议模板。", { tone: "danger" });
         return;
       }
 
       if (!payload.access_user_ids.length) {
-        windowRef.alert("请至少选择一个接入用户。");
+        showToast("请至少选择一个接入用户。", { tone: "danger" });
         return;
       }
 
       if (!payload.node_group_ids.length) {
-        windowRef.alert("请至少选择一个节点组。");
+        showToast("请至少选择一个节点组。", { tone: "danger" });
         return;
       }
 

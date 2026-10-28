@@ -1,5 +1,6 @@
 import { cloneProxyProfile } from "../services/runtime-api.js";
 import { getReleaseReachability } from "../shared/core-formatters.js";
+import { showToast, confirmDialog } from "../components/feedback.js";
 
 function createEmptyProfileDraft() {
   return {
@@ -458,7 +459,12 @@ export function createProxyProfilesPageModule(dependencies) {
     if (!profile) {
       return;
     }
-    const confirmed = windowRef.confirm(`确认删除协议模板“${profile.name || profile.id}”吗？`);
+    const confirmed = await confirmDialog({
+      title: "删除协议模板",
+      message: `确认删除协议模板“${profile.name || profile.id}”吗？已挂在该模板上的接入用户下次发布会要求重新选择。`,
+      confirmLabel: "删除",
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }
@@ -1183,17 +1189,17 @@ export function createProxyProfilesPageModule(dependencies) {
       };
 
       if (!payload.name) {
-        windowRef.alert("请先填写模板名称。");
+        showToast("请先填写模板名称。", { tone: "warn" });
         return;
       }
 
       if (!payload.listen_port) {
-        windowRef.alert("请先填写监听端口。");
+        showToast("请先填写监听端口。", { tone: "warn" });
         return;
       }
 
       if (protocol === "vmess" && effectiveSecurity === "reality") {
-        windowRef.alert("VMess 当前仅支持 TLS 或无加密，不支持 Reality。");
+        showToast("VMess 当前仅支持 TLS 或无加密，不支持 Reality。", { tone: "warn" });
         return;
       }
 
@@ -1227,7 +1233,7 @@ export function createProxyProfilesPageModule(dependencies) {
           max_early_data: formData.get("max_early_data"),
         });
       } catch (error) {
-        windowRef.alert(error instanceof Error ? error.message : "高级模板 JSON 解析失败");
+        showToast(error instanceof Error ? error.message : "高级模板 JSON 解析失败", { tone: "danger" });
         return;
       }
 

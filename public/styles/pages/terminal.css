@@ -1,12 +1,15 @@
+/* 运维终端页（docs/design-apple.md）：终端窗口/命令输入是恒深色岛（--terminal-* token，
+ * Apple 黑 #000 底 + 发丝线），其余卡片为实色面板 --r-lg。零主题补丁、零字面量色值。 */
+
 .single-terminal-input input:disabled {
-  color: rgba(216, 246, 255, 0.62);
+  color: var(--terminal-muted);
   background: transparent;
   cursor: not-allowed;
 }
 
 body[data-page="terminal"] .workspace {
   grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.82fr);
-  gap: 14px;
+  gap: var(--sp-4);
   align-items: start;
 }
 
@@ -15,7 +18,7 @@ body[data-page="terminal"] .workspace {
 .mode-toggle,
 .terminal-run-item-head {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
 }
 
@@ -25,18 +28,18 @@ body[data-page="terminal"] .workspace {
 .terminal-output-grid,
 .terminal-guide-grid {
   display: grid;
-  gap: 14px;
+  gap: var(--sp-4);
 }
 
 .terminal-form-stack {
-  margin-top: 18px;
+  margin-top: var(--sp-4);
 }
 
 .terminal-operations-overview {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
 
 .terminal-operation-focus,
@@ -47,36 +50,29 @@ body[data-page="terminal"] .workspace {
 .terminal-output-card,
 .terminal-shell-summary-card,
 .terminal-guide-card {
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.98), rgba(19, 30, 51, 0.96));
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-card);
 }
 
 .terminal-operation-focus {
   display: grid;
-  gap: 6px;
-  padding: 16px 18px;
-  background:
-    radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 40%),
-    linear-gradient(180deg, rgba(19, 30, 51, 0.99), rgba(19, 30, 51, 0.96));
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
 }
 
 .terminal-operation-focus span,
 .terminal-selection-stat span,
 .terminal-shell-summary-card span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: var(--fs-1);
+  font-weight: 600;
 }
 
 .terminal-operation-focus strong,
 .terminal-selection-stat strong,
 .terminal-shell-summary-card strong {
-  font-size: 17px;
+  font-size: var(--fs-4);
   line-height: 1.25;
 }
 
@@ -85,56 +81,56 @@ body[data-page="terminal"] .workspace {
 .terminal-guide-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-1);
   line-height: 1.55;
 }
 
 .terminal-selection-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--sp-3);
 }
 
 .terminal-selection-stat {
   display: grid;
-  gap: 4px;
-  padding: 14px 15px;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
 }
 
 .terminal-composer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(320px, 0.96fr);
-  gap: 14px;
+  gap: var(--sp-4);
 }
 
 .terminal-composer-card {
   display: grid;
-  gap: 14px;
-  padding: 16px;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
 }
 
 .terminal-section-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 
 .terminal-section-head h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-3);
   line-height: 1.2;
 }
 
 .terminal-section-head p {
-  margin: 4px 0 0;
+  margin: var(--sp-1) 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-1);
   line-height: 1.55;
 }
 
 .terminal-section-head-inline {
-  margin-top: 2px;
+  margin-top: var(--sp-1);
 }
 
 .mode-chip {
@@ -142,30 +138,31 @@ body[data-page="terminal"] .workspace {
   align-items: center;
   justify-content: center;
   min-height: 42px;
-  padding: 0 14px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 999px;
-  background: rgba(19, 30, 51, 0.96);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-control);
   color: var(--muted);
   font-weight: 600;
   transition:
-    border-color 160ms ease,
-    background 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+    border-color var(--t-fast) var(--ease-apple),
+    background var(--t-fast) var(--ease-apple),
+    color var(--t-fast) var(--ease-apple),
+    transform var(--t-fast) var(--ease-spring);
+}
+
+.mode-chip:active {
+  transform: scale(0.96);
 }
 
 .mode-chip.active {
-  border-color: rgba(96, 165, 250, 0.24);
-  background:
-    linear-gradient(135deg, rgba(96, 165, 250, 0.12), rgba(56, 189, 248, 0.08)),
-    rgba(19, 30, 51, 0.98);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
   color: var(--text);
-  transform: translateY(-1px);
 }
 
 .terminal-presets {
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .terminal-selection-card .provider-pill {
@@ -180,40 +177,43 @@ body[data-page="terminal"] .workspace {
 .terminal-run-item,
 .terminal-output-card {
   position: relative;
-  padding: 16px;
+  padding: var(--sp-4);
 }
 
 .terminal-node-card {
   display: grid;
-  gap: 12px;
+  gap: var(--sp-3);
   cursor: pointer;
   transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease,
-    background 160ms ease;
+    border-color var(--t-base) var(--ease-apple),
+    box-shadow var(--t-base) var(--ease-apple),
+    transform var(--t-base) var(--ease-apple),
+    background var(--t-fast) var(--ease-apple);
 }
 
 .terminal-node-card:hover,
 .terminal-node-card:focus-within,
 .terminal-run-item:hover,
 .terminal-run-item:focus-visible {
-  border-color: rgba(96, 165, 250, 0.18);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.47);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.terminal-node-card:active,
+.terminal-run-item:active {
+  transform: scale(0.96);
 }
 
 .terminal-node-card.selected {
-  border-color: rgba(96, 165, 250, 0.24);
-  background:
-    radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 34%),
-    linear-gradient(180deg, rgba(19, 30, 51, 0.99), rgba(19, 30, 51, 0.97));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-card));
 }
 
 .terminal-node-check {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: var(--sp-4);
+  right: var(--sp-4);
   width: 18px;
   height: 18px;
 }
@@ -221,23 +221,23 @@ body[data-page="terminal"] .workspace {
 .terminal-node-head {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
   padding-right: 28px;
 }
 
 .terminal-node-head p,
 .terminal-run-item p {
-  margin: 6px 0 0;
+  margin: var(--sp-2) 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-2);
   line-height: 1.5;
 }
 
 .terminal-node-meta {
   display: grid;
-  gap: 6px;
+  gap: var(--sp-2);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-2);
   line-height: 1.5;
 }
 
@@ -250,36 +250,34 @@ body[data-page="terminal"] .workspace {
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease,
-    background 160ms ease;
+    border-color var(--t-base) var(--ease-apple),
+    box-shadow var(--t-base) var(--ease-apple),
+    transform var(--t-base) var(--ease-apple),
+    background var(--t-fast) var(--ease-apple);
 }
 
 .terminal-run-meta {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-2);
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: var(--sp-3);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-1);
 }
 
 .terminal-run-meta span {
   display: inline-flex;
   align-items: center;
   min-height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  background: rgba(19, 30, 51, 0.96);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-control);
 }
 
 .terminal-run-item.active {
-  border-color: rgba(96, 165, 250, 0.24);
-  background:
-    radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 34%),
-    linear-gradient(180deg, rgba(19, 30, 51, 0.99), rgba(19, 30, 51, 0.97));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-card));
 }
 
 .terminal-run-item-head {
@@ -289,12 +287,12 @@ body[data-page="terminal"] .workspace {
 
 .terminal-guide-card {
   display: grid;
-  gap: 6px;
-  padding: 14px 15px;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
 }
 
 .terminal-guide-card strong {
-  font-size: 14px;
+  font-size: var(--fs-3);
   line-height: 1.35;
 }
 
@@ -304,44 +302,44 @@ body[data-page="terminal"] .workspace {
 
 .terminal-output-card {
   display: grid;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 .terminal-output-meta {
   display: grid;
-  gap: 8px;
+  gap: var(--sp-2);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .terminal-output-kv {
   display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  border-radius: 14px;
-  background: rgba(19, 30, 51, 0.96);
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-control);
 }
 
 .terminal-output-kv span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-2);
 }
 
 .terminal-output-kv strong {
-  font-size: 13px;
+  font-size: var(--fs-2);
 }
 
 .terminal-shell-summary-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--sp-3);
 }
 
 .terminal-shell-summary-card {
   display: grid;
-  gap: 4px;
+  gap: var(--sp-1);
   min-width: 0;
-  padding: 12px 13px;
+  padding: var(--sp-3);
 }
 
 .terminal-shell-summary-card strong {
@@ -353,13 +351,13 @@ body[data-page="terminal"] .workspace {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
   flex-wrap: wrap;
 }
 
 .terminal-shell-inline-meta {
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .terminal-shell-actions {
@@ -367,35 +365,28 @@ body[data-page="terminal"] .workspace {
   margin-top: 0;
 }
 
+/* —— 深色岛：命令输入条（恒黑底，两主题一致） —— */
 .single-terminal-input {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   min-height: 56px;
-  padding: 0 14px;
-  border: 1px solid rgba(135, 161, 186, 0.22);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 34%),
-    rgba(4, 10, 17, 0.92);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.03),
-    0 10px 24px rgba(7, 12, 20, 0.22);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--terminal-line);
+  border-radius: var(--r-lg);
+  background: var(--terminal-bg);
 }
 
 .single-terminal-input:focus-within {
-  border-color: rgba(96, 165, 250, 0.34);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.03),
-    0 0 0 3px rgba(96, 165, 250, 0.12),
-    0 12px 28px rgba(7, 12, 20, 0.26);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .single-terminal-prompt {
-  color: #8af2c4;
-  font-size: 13px;
-  font-family: "JetBrains Mono", "SFMono-Regular", monospace;
+  color: var(--green);
+  font-size: var(--fs-2);
+  font-family: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
   white-space: nowrap;
 }
 
@@ -406,50 +397,48 @@ body[data-page="terminal"] .workspace {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #d8f6ff;
-  font-family: "JetBrains Mono", "SFMono-Regular", monospace;
-  font-size: 13px;
+  color: var(--terminal-text);
+  font-family: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: var(--fs-2);
   outline: none;
 }
 
 .single-terminal-window {
-  margin-top: 18px;
+  margin-top: var(--sp-4);
 }
 
 .single-terminal-window .terminal-screen {
   min-height: 280px;
 }
 
+/* —— 深色岛：终端窗口（Apple 黑 #000 底、--r-lg、head 发丝线） —— */
 .terminal-window {
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgba(135, 161, 186, 0.18);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at top right, rgba(57, 109, 180, 0.14), transparent 40%),
-    rgba(4, 10, 17, 0.96);
-  box-shadow: 0 14px 30px rgba(7, 12, 20, 0.28);
+  border: 1px solid var(--terminal-line);
+  border-radius: var(--r-lg);
+  background: var(--terminal-bg);
 }
 
 .terminal-window-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(206, 220, 238, 0.12);
-  color: var(--muted-inverse);
-  font-size: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--terminal-line);
+  color: var(--terminal-muted);
+  font-size: var(--fs-1);
+  background: var(--code-bg);
 }
 
 .terminal-window-head-meta {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--sp-2);
   flex-wrap: wrap;
 }
 
@@ -457,45 +446,45 @@ body[data-page="terminal"] .workspace {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--terminal-text) 8%, transparent);
 }
 
 .terminal-screen {
   flex: 1 1 auto;
   margin: 0;
   min-height: 220px;
-  padding: 16px;
+  padding: var(--sp-4);
   overflow: auto;
-  color: #d8f6ff;
-  font-size: 13px;
+  color: var(--terminal-text);
+  font-size: var(--fs-2);
   line-height: 1.8;
-  font-family: "JetBrains Mono", "SFMono-Regular", monospace;
+  font-family: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .single-terminal-direct-bar {
   display: grid;
-  gap: 12px;
-  margin-top: 14px;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
 }
 
 .single-terminal-direct-copy {
   display: grid;
-  gap: 4px;
+  gap: var(--sp-1);
 }
 
 .single-terminal-direct-copy strong {
-  font-size: 13px;
+  font-size: var(--fs-2);
   color: var(--text);
 }
 
 .single-terminal-direct-copy p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-1);
   line-height: 1.55;
 }
 
@@ -543,51 +532,10 @@ body[data-page="terminal"] .workspace {
   .single-terminal-input {
     grid-template-columns: 1fr;
     align-items: stretch;
-    padding: 14px;
+    padding: var(--sp-4);
   }
 
   .single-terminal-prompt {
     white-space: normal;
   }
-}
-
-html[data-theme="light"] .terminal-operation-focus,
-html[data-theme="light"] .terminal-selection-stat,
-html[data-theme="light"] .terminal-composer-card,
-html[data-theme="light"] .terminal-node-card,
-html[data-theme="light"] .terminal-run-item,
-html[data-theme="light"] .terminal-output-card,
-html[data-theme="light"] .terminal-shell-summary-card,
-html[data-theme="light"] .terminal-guide-card,
-html[data-theme="light"] .mode-chip,
-html[data-theme="light"] .terminal-run-meta span,
-html[data-theme="light"] .terminal-output-kv {
-  border-color: rgba(15, 23, 42, 0.1);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.94)),
-    #ffffff;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-}
-
-html[data-theme="light"] .terminal-operation-focus {
-  background:
-    radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 40%),
-    linear-gradient(180deg, #ffffff, #f8fafc);
-}
-
-html[data-theme="light"] .mode-chip.active,
-html[data-theme="light"] .terminal-node-card.selected,
-html[data-theme="light"] .terminal-run-item.active {
-  border-color: rgba(14, 116, 144, 0.22);
-  background:
-    radial-gradient(circle at top right, rgba(14, 165, 233, 0.1), transparent 34%),
-    linear-gradient(180deg, #ffffff, #f0f9ff);
-}
-
-html[data-theme="light"] .terminal-node-card:hover,
-html[data-theme="light"] .terminal-node-card:focus-within,
-html[data-theme="light"] .terminal-run-item:hover,
-html[data-theme="light"] .terminal-run-item:focus-visible {
-  border-color: rgba(14, 116, 144, 0.18);
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
 }

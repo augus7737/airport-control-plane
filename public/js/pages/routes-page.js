@@ -76,19 +76,6 @@ export function createRoutesPageModule(dependencies) {
   let routeChartThemeFrame = null;
   let worldMapPromise = null;
 
-  function getRootTheme() {
-    const theme = documentRef?.documentElement?.dataset?.theme;
-    if (theme === "light" || theme === "dark") {
-      return theme;
-    }
-
-    if (windowRef?.matchMedia?.("(prefers-color-scheme: dark)")?.matches) {
-      return "dark";
-    }
-
-    return "light";
-  }
-
   function getCssVariable(name, fallback) {
     const root = documentRef?.documentElement;
     if (!root || !windowRef?.getComputedStyle) {
@@ -132,62 +119,56 @@ export function createRoutesPageModule(dependencies) {
   }
 
   function buildRouteChartTheme() {
-    const theme = getRootTheme();
-    const isLight = theme === "light";
-    const entryColor = getCssVariable("--cyan", isLight ? "#087ea4" : "#38bdf8");
-    const relayColor = getCssVariable("--accent", isLight ? "#b15f16" : "#f0b35c");
-    const countryColor = getCssVariable("--green", isLight ? "#16845c" : "#34d399");
-    const textColor = getCssVariable("--text", isLight ? "#172033" : "#e6edf7");
-    const mutedColor = getCssVariable("--muted", isLight ? "#617089" : "#8da1bc");
-    const borderColor = getCssVariable(
-      "--line-strong",
-      isLight ? "rgba(68, 88, 112, 0.32)" : "rgba(148, 163, 184, 0.27)",
-    );
+    // 地图容器是恒深色岛（routes.css 用 --code-bg 近黑底），图表主题不随页面主题切换，
+    // 否则浅色下深字落深底、浅色陆地落深岛（apple-pages-2 遗留点 #2）。
+    const entryColor = getCssVariable("--cyan", "#0a84ff");
+    const relayColor = getCssVariable("--yellow", "#ff9f0a");
+    const countryColor = getCssVariable("--green", "#30d158");
+    const textColor = "#f2f2f7";
+    const mutedColor = "rgba(235, 235, 245, 0.62)";
+    const borderColor = "rgba(84, 84, 88, 0.5)";
 
     return {
-      theme,
+      theme: "dark",
       textColor,
       mutedColor,
-      tooltipBackground: getCssVariable(
-        "--bg-elevated",
-        isLight ? "rgba(255, 255, 255, 0.96)" : "rgba(6, 12, 24, 0.92)",
-      ),
+      tooltipBackground: "rgba(28, 28, 30, 0.96)",
       tooltipBorder: borderColor,
-      mapAreaColor: isLight ? "#e7eef8" : "#071321",
+      mapAreaColor: "#2c2c2e",
       mapBorderColor: borderColor,
       entryColor,
       relayColor,
       countryColor,
-      countryBorderColor: isLight ? "rgba(15, 23, 42, 0.5)" : "rgba(255, 255, 255, 0.8)",
+      countryBorderColor: "rgba(235, 235, 245, 0.7)",
       directLineColor: colorWithAlpha(
         entryColor,
-        isLight ? 0.5 : 0.42,
-        isLight ? "rgba(8, 126, 164, 0.5)" : "rgba(125, 211, 252, 0.42)",
+        0.5,
+        "rgba(10, 132, 255, 0.5)",
       ),
       relayEntryLineColor: colorWithAlpha(
         relayColor,
-        isLight ? 0.72 : 0.76,
-        isLight ? "rgba(177, 95, 22, 0.72)" : "rgba(251, 146, 60, 0.76)",
+        0.76,
+        "rgba(255, 159, 10, 0.76)",
       ),
       relayCountryLineColor: colorWithAlpha(
         countryColor,
-        isLight ? 0.7 : 0.68,
-        isLight ? "rgba(22, 132, 92, 0.7)" : "rgba(52, 211, 153, 0.68)",
+        0.68,
+        "rgba(48, 209, 88, 0.68)",
       ),
       entryShadowColor: colorWithAlpha(
         entryColor,
-        isLight ? 0.24 : 0.38,
-        isLight ? "rgba(8, 126, 164, 0.24)" : "rgba(125, 211, 252, 0.38)",
+        0.38,
+        "rgba(10, 132, 255, 0.38)",
       ),
       relayShadowColor: colorWithAlpha(
         relayColor,
-        isLight ? 0.22 : 0.4,
-        isLight ? "rgba(177, 95, 22, 0.22)" : "rgba(251, 146, 60, 0.4)",
+        0.4,
+        "rgba(255, 159, 10, 0.4)",
       ),
       countryShadowColor: colorWithAlpha(
         countryColor,
-        isLight ? 0.2 : 0.28,
-        isLight ? "rgba(22, 132, 92, 0.2)" : "rgba(52, 211, 153, 0.28)",
+        0.28,
+        "rgba(48, 209, 88, 0.28)",
       ),
     };
   }

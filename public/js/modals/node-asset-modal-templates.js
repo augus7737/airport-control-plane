@@ -9,11 +9,11 @@ export function createNodeAssetModalTemplatesModule() {
   function manualModalTemplate() {
     return `
       <div class="modal-backdrop" id="manual-modal">
-        <div class="modal wide asset-editor-modal">
+        <div class="modal wide asset-editor-modal" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">
           <div class="modal-body">
             <div class="modal-head">
               <div>
-                <h3>手动录入节点</h3>
+                <h3 id="manual-modal-title">手动录入节点</h3>
                 <p>在厂商 API 还没接入前，先把节点的经营信息和技术信息手工收进平台，后面再逐步切换成自动同步。</p>
               </div>
               <button class="close" id="close-manual-modal" aria-label="关闭">×</button>

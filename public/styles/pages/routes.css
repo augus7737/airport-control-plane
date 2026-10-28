@@ -1,16 +1,20 @@
+/* 路由页（docs/design-apple.md）：地图容器为恒深色岛（近黑 --code-bg/--terminal-bg），
+ * 浮层 frosted；tooltip 文字走主题 token（ECharts tooltip 底色取 --bg-elevated，两主题都成立）。
+ * 零主题补丁、零字面量色值。 */
+
 body[data-page="routes"] .routes-map-panel .panel-body {
-  padding: 22px;
+  padding: var(--sp-5);
 }
 
 .route-map-shell {
   display: grid;
-  gap: 18px;
+  gap: var(--sp-5);
 }
 
 .route-map-head {
   display: flex;
   justify-content: space-between;
-  gap: 18px;
+  gap: var(--sp-5);
   align-items: flex-start;
   flex-wrap: wrap;
 }
@@ -18,20 +22,20 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 .route-map-copy {
   max-width: 760px;
   display: grid;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .route-map-kicker {
   color: var(--accent);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 700;
+  font-size: var(--fs-1);
+  font-weight: 600;
 }
 
 .route-map-copy h3 {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--fs-6);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .route-map-copy p {
@@ -42,7 +46,7 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 
 .route-map-badges {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
 }
 
@@ -50,28 +54,28 @@ body[data-page="routes"] .routes-map-panel .panel-body {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(19, 30, 51, 0.7);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-control);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-2);
   font-weight: 600;
 }
 
 .route-map-badge.is-entry {
-  border-color: rgba(125, 211, 252, 0.28);
-  background: rgba(125, 211, 252, 0.12);
+  border-color: color-mix(in srgb, var(--blue) 35%, transparent);
+  background: var(--blue-soft);
 }
 
 .route-map-badge.is-relay {
-  border-color: rgba(251, 146, 60, 0.26);
-  background: rgba(251, 146, 60, 0.12);
+  border-color: color-mix(in srgb, var(--yellow) 35%, transparent);
+  background: var(--yellow-soft);
 }
 
 .route-map-badge.is-country {
-  border-color: rgba(52, 211, 153, 0.26);
-  background: rgba(52, 211, 153, 0.12);
+  border-color: color-mix(in srgb, var(--green) 35%, transparent);
+  background: var(--green-soft);
 }
 
 .route-map-badge.is-unmapped {
@@ -85,23 +89,17 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 .route-map-stage {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.7fr);
-  gap: 18px;
+  gap: var(--sp-5);
 }
 
+/* —— 深色岛：地图画布（近黑扁平，无辉光渐变） —— */
 .route-map-canvas-wrap {
   position: relative;
   overflow: hidden;
   min-height: 660px;
-  border-radius: 30px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background:
-    radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.16), transparent 24%),
-    radial-gradient(circle at 82% 18%, rgba(251, 146, 60, 0.16), transparent 24%),
-    radial-gradient(circle at 64% 78%, rgba(52, 211, 153, 0.16), transparent 22%),
-    linear-gradient(180deg, #06101d, #081522 42%, #0a1628 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 28px 60px rgba(2, 6, 23, 0.22);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--terminal-line);
+  background: var(--code-bg);
 }
 
 .route-map-canvas-wrap::before {
@@ -109,10 +107,10 @@ body[data-page="routes"] .routes-map-panel .panel-body {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--terminal-line) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--terminal-line) 34%, transparent) 1px, transparent 1px);
   background-size: 38px 38px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.24), transparent 100%);
+  mask-image: linear-gradient(180deg, color-mix(in srgb, var(--terminal-text) 24%, transparent), transparent 100%);
   pointer-events: none;
 }
 
@@ -126,120 +124,112 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 .route-map-overlay {
   position: absolute;
   z-index: 2;
-  inset: 18px 18px auto auto;
+  inset: var(--sp-4) var(--sp-4) auto auto;
   display: grid;
-  gap: 10px;
+  gap: var(--sp-3);
   width: min(260px, calc(100% - 36px));
 }
 
+/* —— frosted 浮层（岛内，文字恒浅色 token） —— */
 .route-map-overlay-card,
 .route-map-callout {
-  padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background:
-    linear-gradient(180deg, rgba(9, 18, 34, 0.74), rgba(14, 30, 52, 0.68)),
-    rgba(7, 14, 28, 0.72);
-  backdrop-filter: blur(14px);
-  color: rgba(19, 30, 51, 0.92);
-  box-shadow: 0 18px 34px rgba(2, 6, 23, 0.18);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--terminal-line);
+  background: color-mix(in srgb, var(--bg-elevated) 76%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--terminal-text);
+  box-shadow: var(--shadow-md);
 }
 
 .route-map-overlay-card span,
 .route-map-callout span {
   display: block;
-  color: rgba(148, 163, 184, 0.84);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--terminal-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
 }
 
 .route-map-overlay-card strong,
 .route-map-callout strong {
   display: block;
-  margin-top: 8px;
-  color: #f8fafc;
-  font-size: 28px;
+  margin-top: var(--sp-2);
+  color: var(--terminal-text);
+  font-size: var(--fs-6);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .route-map-overlay-card small {
   display: block;
-  margin-top: 8px;
-  color: rgba(203, 213, 225, 0.78);
+  margin-top: var(--sp-2);
+  color: var(--terminal-muted);
   line-height: 1.45;
 }
 
 .route-map-callout strong {
-  font-size: 15px;
+  font-size: var(--fs-4);
   line-height: 1.4;
 }
 
 .route-map-callout span {
-  margin-top: 6px;
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-2);
   line-height: 1.5;
 }
 
 .route-map-callout.is-success {
-  border-color: rgba(52, 211, 153, 0.18);
+  border-color: color-mix(in srgb, var(--green) 36%, transparent);
 }
 
 .route-map-callout.is-warning {
-  border-color: rgba(251, 146, 60, 0.18);
+  border-color: color-mix(in srgb, var(--yellow) 36%, transparent);
 }
 
 .route-map-insights {
   display: grid;
-  gap: 18px;
+  gap: var(--sp-5);
   align-content: start;
 }
 
 .route-map-sidecard {
-  padding: 18px;
-  border-radius: 24px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.98), rgba(19, 30, 51, 0.94)),
-    rgba(19, 30, 51, 0.92);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.47);
+  padding: var(--sp-5);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-card);
 }
 
 .route-map-sidecard header {
   display: grid;
-  gap: 6px;
-  margin-bottom: 14px;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
 }
 
 .route-map-sidecard header span {
-  color: #64748b;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 700;
+  color: var(--muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
 }
 
 .route-map-sidecard header strong {
-  font-size: 18px;
+  font-size: var(--fs-4);
 }
 
 .route-map-sidecard .event-list {
   display: grid;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 .route-map-sidecard .event {
-  padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background: rgba(19, 30, 51, 0.86);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-control);
 }
 
 .route-map-sidecard .event strong {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--sp-2);
 }
 
 .route-map-sidecard .event p {
@@ -250,7 +240,7 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 
 .route-map-legend {
   display: flex;
-  gap: 12px 16px;
+  gap: var(--sp-3) var(--sp-4);
   flex-wrap: wrap;
   align-items: center;
 }
@@ -258,167 +248,167 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 .route-map-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-2);
 }
 
 .swatch {
   display: inline-block;
   width: 18px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 .swatch.entry {
-  background: rgba(125, 211, 252, 0.88);
+  background: var(--cyan);
 }
 
 .swatch.relay {
-  background: rgba(251, 146, 60, 0.9);
+  background: var(--yellow);
 }
 
 .swatch.country {
-  background: rgba(52, 211, 153, 0.88);
+  background: var(--green);
 }
 
 .swatch.line-solid,
 .swatch.line-dashed {
   height: 2px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 .swatch.line-solid.relay-entry {
-  background: linear-gradient(90deg, rgba(251, 146, 60, 0.95), rgba(253, 186, 116, 0.6));
+  background: var(--yellow);
 }
 
 .swatch.line-solid.relay-country {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.92), rgba(110, 231, 183, 0.62));
+  background: var(--green);
 }
 
 .swatch.line-dashed {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(125, 211, 252, 0.88) 0 7px,
+      var(--cyan) 0 7px,
       transparent 7px 11px
     );
 }
 
+/* ECharts tooltip：底色由 JS 取 --bg-elevated（主题联动），文字必须走主题 token 保对比度。 */
 .route-tooltip {
   display: grid;
-  gap: 8px;
+  gap: var(--sp-2);
   min-width: 220px;
 }
 
 .route-tooltip-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #f8fafc;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  color: var(--text);
 }
 
 .route-tooltip-row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  color: #e2e8f0;
+  gap: var(--sp-3);
+  color: var(--text);
 }
 
 .route-tooltip-row span {
-  color: rgba(148, 163, 184, 0.82);
+  color: var(--muted);
 }
 
 .route-map-inline-error {
   display: grid;
   place-items: center;
   min-height: 660px;
-  padding: 24px;
-  color: #e2e8f0;
+  padding: var(--sp-5);
+  color: var(--terminal-text);
   text-align: center;
 }
 
 .route-topology,
 .route-members {
   display: grid;
-  gap: 14px;
+  gap: var(--sp-4);
 }
 
 .route-card {
-  padding: 22px;
+  padding: var(--sp-5);
   border: 1px solid var(--line);
-  border-radius: 24px;
-  background:
-    linear-gradient(135deg, rgba(251, 146, 60, 0.08), transparent 34%),
-    linear-gradient(180deg, rgba(19, 30, 51, 0.98), rgba(19, 30, 51, 0.94));
+  border-radius: var(--r-lg);
+  background: var(--surface-card);
 }
 
 .route-caption {
-  color: #fb923c;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 700;
+  color: var(--warning-text);
+  font-size: var(--fs-1);
+  font-weight: 600;
 }
 
 .route-flow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
-  margin: 18px 0;
+  margin: var(--sp-5) 0;
 }
 
 .route-node {
   display: inline-flex;
   align-items: center;
   min-height: 42px;
-  padding: 0 16px;
-  border-radius: 999px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
   border: 1px solid var(--line);
-  background: rgba(19, 30, 51, 0.86);
-  font-size: 14px;
+  background: var(--surface-control);
+  font-size: var(--fs-3);
   font-weight: 600;
 }
 
 .route-entry {
-  color: #60a5fa;
-  background: rgba(125, 211, 252, 0.12);
+  color: var(--info-text);
+  background: var(--blue-soft);
 }
 
 .route-relay {
-  color: #fb923c;
-  background: rgba(251, 146, 60, 0.14);
+  color: var(--warning-text);
+  background: var(--yellow-soft);
 }
 
 .route-exit {
-  color: #34d399;
-  background: rgba(52, 211, 153, 0.14);
+  color: var(--success-text);
+  background: var(--green-soft);
 }
 
 .route-arrow {
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--fs-4);
 }
 
 .route-member {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(19, 30, 51, 0.82);
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-card);
+  transition:
+    border-color var(--t-fast) var(--ease-apple),
+    background var(--t-fast) var(--ease-apple);
 }
 
 .route-member:hover {
-  border-color: rgba(251, 146, 60, 0.18);
-  background: rgba(19, 30, 51, 0.9);
+  border-color: color-mix(in srgb, var(--yellow) 30%, transparent);
+  background: var(--surface-hover);
 }
 
 .route-member-meta,
 .route-member-extra {
   display: grid;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 
 .route-member-meta span,
@@ -433,32 +423,32 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 
 body[data-page="routes"] .country-list {
   display: grid;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 body[data-page="routes"] .country-list-more {
-  font-size: 12px;
+  font-size: var(--fs-1);
   color: var(--muted);
 }
 
 body[data-page="routes"] .country-grid + .country-list-more,
 body[data-page="routes"] .event-list + .country-list-more {
-  margin-top: 10px;
+  margin-top: var(--sp-3);
 }
 
 body[data-page="routes"] .country-list-more + .country-list-more {
-  margin-top: 4px;
+  margin-top: var(--sp-1);
 }
 
 body[data-page="routes"] .country-list-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
+  gap: var(--sp-3);
   align-items: center;
-  padding: 12px 14px;
-  border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background: rgba(19, 30, 51, 0.88);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-card);
 }
 
 body[data-page="routes"] .country-list-rank {
@@ -467,23 +457,23 @@ body[data-page="routes"] .country-list-rank {
   justify-content: center;
   min-width: 58px;
   min-height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.39);
-  color: #94a3b8;
-  font-size: 12px;
-  font-weight: 700;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--surface-control-strong);
+  color: var(--muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
 }
 
 body[data-page="routes"] .country-list-main {
   display: grid;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 body[data-page="routes"] .country-list-head {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
   align-items: center;
 }
 
@@ -494,13 +484,14 @@ body[data-page="routes"] .country-list-total span {
 }
 
 body[data-page="routes"] .country-list-meta {
-  font-size: 13px;
+  font-size: var(--fs-2);
 }
 
 body[data-page="routes"] .country-list-total {
-  font-size: 20px;
+  font-size: var(--fs-5);
   font-weight: 700;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 body[data-page="routes"] .country-bar.compact {
@@ -521,11 +512,11 @@ body[data-page="routes"] .country-bar.compact {
 
 @media (max-width: 720px) {
   body[data-page="routes"] .routes-map-panel .panel-body {
-    padding: 18px;
+    padding: var(--sp-4);
   }
 
   .route-map-copy h3 {
-    font-size: 24px;
+    font-size: var(--fs-5);
   }
 
   .route-map-canvas-wrap,
@@ -537,7 +528,7 @@ body[data-page="routes"] .country-bar.compact {
   .route-map-overlay {
     position: static;
     width: auto;
-    padding: 14px;
+    padding: var(--sp-4);
   }
 
   .route-member {
@@ -556,78 +547,4 @@ body[data-page="routes"] .country-bar.compact {
   body[data-page="routes"] .country-list-total {
     text-align: left;
   }
-}
-
-html[data-theme="light"] .route-map-badge,
-html[data-theme="light"] .route-map-sidecard,
-html[data-theme="light"] .route-map-sidecard .event,
-html[data-theme="light"] .route-card,
-html[data-theme="light"] .route-node,
-html[data-theme="light"] .route-member,
-html[data-theme="light"] body[data-page="routes"] .country-list-row {
-  border-color: rgba(15, 23, 42, 0.1);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.94)),
-    #ffffff;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-}
-
-html[data-theme="light"] .route-map-canvas-wrap {
-  border-color: rgba(15, 23, 42, 0.12);
-  background:
-    radial-gradient(circle at 22% 20%, rgba(14, 165, 233, 0.16), transparent 24%),
-    radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.16), transparent 24%),
-    radial-gradient(circle at 64% 78%, rgba(16, 185, 129, 0.14), transparent 22%),
-    linear-gradient(180deg, #eef6ff, #f8fafc 48%, #ffffff 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    0 28px 60px rgba(15, 23, 42, 0.1);
-}
-
-html[data-theme="light"] .route-map-canvas-wrap::before {
-  background-image:
-    linear-gradient(rgba(100, 116, 139, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(100, 116, 139, 0.12) 1px, transparent 1px);
-}
-
-html[data-theme="light"] .route-map-overlay-card,
-html[data-theme="light"] .route-map-callout {
-  border-color: rgba(15, 23, 42, 0.12);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(248, 250, 252, 0.78)),
-    rgba(255, 255, 255, 0.78);
-  color: #0f172a;
-  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
-}
-
-html[data-theme="light"] .route-map-overlay-card span,
-html[data-theme="light"] .route-map-callout span,
-html[data-theme="light"] .route-map-overlay-card small {
-  color: #64748b;
-}
-
-html[data-theme="light"] .route-map-overlay-card strong,
-html[data-theme="light"] .route-map-callout strong,
-html[data-theme="light"] .route-tooltip-title,
-html[data-theme="light"] .route-tooltip-row,
-html[data-theme="light"] .route-map-inline-error {
-  color: #0f172a;
-}
-
-html[data-theme="light"] .route-tooltip-row span {
-  color: #64748b;
-}
-
-html[data-theme="light"] .route-map-sidecard {
-  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.1);
-}
-
-html[data-theme="light"] .route-member:hover {
-  border-color: rgba(217, 119, 6, 0.18);
-  background: #fff7ed;
-}
-
-html[data-theme="light"] body[data-page="routes"] .country-list-rank {
-  background: rgba(100, 116, 139, 0.12);
-  color: #475569;
 }

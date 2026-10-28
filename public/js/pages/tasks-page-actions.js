@@ -1,3 +1,5 @@
+import { confirmDialog } from "../components/feedback.js";
+
 const TASK_POLL_INTERVAL_MS = 15_000;
 const TASK_STALE_REFRESH_MS = 300_000;
 
@@ -406,8 +408,16 @@ export function createTasksPageActions(dependencies) {
       return;
     }
 
-    if (actionRequest.confirmation && !windowRef.confirm(actionRequest.confirmation)) {
-      return;
+    if (actionRequest.confirmation) {
+      const confirmed = await confirmDialog({
+        title: actionRequest.label || "确认执行任务",
+        message: actionRequest.confirmation,
+        confirmLabel: "执行",
+        danger: true,
+      });
+      if (!confirmed) {
+        return;
+      }
     }
 
     pending.add(taskId);

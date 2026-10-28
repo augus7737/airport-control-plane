@@ -2,6 +2,7 @@ import {
   findCostItemByAccessUserId,
   formatCurrencyTotals,
 } from "../shared/cost-formatters.js";
+import { confirmDialog, showToast } from "../components/feedback.js";
 
 function createEmptyDraft() {
   return {
@@ -295,9 +296,12 @@ export function createAccessUsersPageModule(dependencies) {
       return;
     }
 
-    const confirmed = windowRef.confirm(
-      `确认重置“${selectedUser.name || selectedUser.id}”的订阅令牌吗？旧订阅链接会立即失效。`,
-    );
+    const confirmed = await confirmDialog({
+      title: "重置订阅令牌",
+      message: `确认重置“${selectedUser.name || selectedUser.id}”的订阅令牌吗？旧订阅链接会立即失效。`,
+      confirmLabel: "重置",
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }
@@ -322,7 +326,12 @@ export function createAccessUsersPageModule(dependencies) {
     if (!user) {
       return;
     }
-    const confirmed = windowRef.confirm(`确认删除接入用户“${user.name || user.id}”吗？`);
+    const confirmed = await confirmDialog({
+      title: "删除接入用户",
+      message: `确认删除接入用户“${user.name || user.id}”吗？`,
+      confirmLabel: "删除",
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }
@@ -339,6 +348,7 @@ export function createAccessUsersPageModule(dependencies) {
         type: "success",
         text: `已删除接入用户：${user.name || user.id}`,
       };
+      showToast(`已删除接入用户：${user.name || user.id}`, { tone: "ok" });
       await refreshRuntimeData();
       renderCurrentContent();
     } catch (error) {
@@ -1334,14 +1344,14 @@ export function createAccessUsersPageModule(dependencies) {
       const payload = buildAccessUserPayload(formData);
 
       if (!payload.name) {
-        windowRef.alert("请先填写接入用户名称。");
+        showToast("请先填写接入用户名称。", { tone: "danger" });
         return;
       }
 
       if (payload.protocol !== "hysteria2" &&
           payload.protocol === "vmess" &&
           (!Number.isInteger(payload.credential.alter_id) || payload.credential.alter_id < 0)) {
-        windowRef.alert("alterId 必须是大于等于 0 的整数。");
+        showToast("alterId 必须是大于等于 0 的整数。", { tone: "danger" });
         return;
       }
 

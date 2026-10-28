@@ -1,3 +1,5 @@
+import { confirmDialog, showToast } from "../components/feedback.js";
+
 function createEmptyDraft() {
   return {
     name: "",
@@ -191,7 +193,11 @@ export function createSystemUsersPageModule(dependencies) {
       return;
     }
 
-    const confirmed = windowRef.confirm(`确认删除系统用户“${systemUser.name || systemUser.username || systemUser.id}”吗？`);
+    const confirmed = await confirmDialog({
+      title: "删除系统用户",
+      message: `确认删除系统用户“${systemUser.name || systemUser.username || systemUser.id}”吗？`,
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }
@@ -726,12 +732,12 @@ export function createSystemUsersPageModule(dependencies) {
       };
 
       if (!payload.name) {
-        windowRef.alert("请先填写系统用户名称。");
+        showToast("请先填写系统用户名称。", { tone: "warn" });
         return;
       }
 
       if (!payload.username) {
-        windowRef.alert("请先填写系统用户名。");
+        showToast("请先填写系统用户名。", { tone: "warn" });
         return;
       }
 
@@ -828,7 +834,7 @@ export function createSystemUsersPageModule(dependencies) {
       };
 
       if (!payload.system_user_ids.length) {
-        windowRef.alert("请至少选择一个系统用户。");
+        showToast("请至少选择一个系统用户。", { tone: "warn" });
         return;
       }
 

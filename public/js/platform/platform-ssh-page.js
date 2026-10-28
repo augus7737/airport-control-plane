@@ -1,4 +1,5 @@
 import { appState } from "../store/runtime-store.js";
+import { showToast } from "../components/feedback.js";
 
 const defaultDistributionState = Object.freeze({
   enabled: false,
@@ -267,13 +268,11 @@ export function createPlatformSshPageModule(dependencies = {}) {
           }
 
           renderCurrentContent();
-          windowRef.alert(
-            result.message || "平台 SSH 密钥已生成，现在新的 bootstrap 会自动把公钥写入节点。",
-          );
+          showToast(result.message || "平台 SSH 密钥已生成，现在新的 bootstrap 会自动把公钥写入节点。", { tone: "ok" });
         } catch (error) {
           trigger.disabled = false;
           trigger.textContent = originalLabel;
-          windowRef.alert(error instanceof Error ? error.message : "生成平台 SSH 密钥失败");
+          showToast(error instanceof Error ? error.message : "生成平台 SSH 密钥失败", { tone: "danger" });
         }
       });
     });
@@ -330,11 +329,11 @@ export function createPlatformSshPageModule(dependencies = {}) {
           }
 
           renderCurrentContent();
-          windowRef.alert(result.message || "sing-box 分发配置已保存。");
+          showToast(result.message || "sing-box 分发配置已保存。", { tone: "ok" });
         } catch (error) {
           trigger.disabled = false;
           trigger.textContent = originalLabel;
-          windowRef.alert(error instanceof Error ? error.message : "保存分发配置失败");
+          showToast(error instanceof Error ? error.message : "保存分发配置失败", { tone: "danger" });
         }
       });
     });
@@ -364,11 +363,11 @@ export function createPlatformSshPageModule(dependencies = {}) {
           }
 
           renderCurrentContent();
-          windowRef.alert(result.message || "已触发 sing-box 镜像同步。");
+          showToast(result.message || "已触发 sing-box 镜像同步。", { tone: "ok" });
         } catch (error) {
           trigger.disabled = false;
           trigger.textContent = originalLabel;
-          windowRef.alert(error instanceof Error ? error.message : "触发镜像同步失败");
+          showToast(error instanceof Error ? error.message : "触发镜像同步失败", { tone: "danger" });
         }
       });
     });

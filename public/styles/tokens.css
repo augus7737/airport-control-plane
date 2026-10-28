@@ -1,262 +1,182 @@
+/* Apple 设计语言 token 层（docs/design-apple.md）
+ * 深色为 :root 默认；浅色只改本文件，页面 CSS 禁止 html[data-theme] 补丁。
+ * 旧 token 名保留以兼容迁移期；新标度 token（--fs/--sp/--r/--t/--ease）为改版目标写法。 */
+
 :root {
-  --bg: #0b1220;
-  --bg-soft: #0d1526;
-  --bg-elevated: rgba(19, 30, 51, 0.97);
-  --panel: rgba(17, 26, 44, 0.88);
-  --panel-strong: rgba(19, 30, 51, 0.96);
-  --line: rgba(148, 163, 184, 0.13);
-  --line-strong: rgba(148, 163, 184, 0.27);
-  --text: #e6edf7;
-  --muted: #8da1bc;
-  --text-inverse: #0e1626;
-  --muted-inverse: #5b6d87;
-  --accent: #f0b35c;
-  --accent-soft: rgba(240, 179, 92, 0.14);
-  --cyan: #38bdf8;
-  --cyan-soft: rgba(56, 189, 248, 0.13);
-  --green: #34d399;
-  --green-soft: rgba(52, 211, 153, 0.13);
-  --yellow: #fbbf24;
-  --yellow-soft: rgba(251, 191, 36, 0.13);
-  --red: #f87171;
-  --red-soft: rgba(248, 113, 113, 0.13);
-  --blue: #60a5fa;
-  --blue-soft: rgba(96, 165, 250, 0.13);
-  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.35);
-  --radius-xl: 20px;
-  --radius-lg: 16px;
+  color-scheme: dark;
+
+  /* 背景与表面（Apple elevated 分层，实色） */
+  --bg: #1c1c1e;
+  --bg-soft: #161618;
+  --bg-elevated: #2c2c2e;
+  /* 玻璃层的"被模糊物"：顶部极淡 accent 洗色（fixed），让 blur+saturate 有可拾取的深度 */
+  --bg-wash: rgba(10, 132, 255, 0.09);
+  --panel: #2c2c2e;
+  --panel-strong: #2c2c2e;
+  --surface-card: #2c2c2e;
+  --surface-soft: #2c2c2e;
+  --surface-control: #3a3a3c;
+  --surface-control-strong: #48484a;
+  --surface-field: #3a3a3c;
+  --surface-field-disabled: rgba(58, 58, 60, 0.55);
+  --surface-hover: rgba(99, 99, 102, 0.28);
+  --surface-selected: rgba(10, 132, 255, 0.22);
+  --surface-popover: rgba(58, 58, 60, 0.86);
+  --surface-modal: #2c2c2e;
+  --surface-modal-backdrop: rgba(0, 0, 0, 0.52);
+  --surface-modal-footer: #2c2c2e;
+
+  /* 线与文字（Apple systemGray 体系） */
+  --line: rgba(84, 84, 88, 0.5);
+  --line-strong: rgba(99, 99, 102, 0.62);
+  --text: #f2f2f7;
+  --muted: rgba(235, 235, 245, 0.62);
+  --text-inverse: #161618;
+  --muted-inverse: #6e6e73;
+
+  /* 强调与状态（Apple system colors, dark） */
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --cyan: #0a84ff;
+  --cyan-soft: rgba(10, 132, 255, 0.16);
+  --green: #30d158;
+  --green-soft: rgba(48, 209, 88, 0.16);
+  --yellow: #ff9f0a;
+  --yellow-soft: rgba(255, 159, 10, 0.16);
+  --red: #ff453a;
+  --red-soft: rgba(255, 69, 58, 0.16);
+  --blue: #0a84ff;
+  --blue-soft: rgba(10, 132, 255, 0.16);
+  --on-accent: #ffffff;
+  --success-text: #30d158;
+  --warning-text: #ff9f0a;
+  --danger-text: #ff453a;
+  --info-text: #6cb8ff;
+
+  /* 终端/代码：恒为深色岛 */
+  --terminal-bg: #000000;
+  --terminal-text: #f2f2f7;
+  --terminal-muted: rgba(235, 235, 245, 0.62);
+  --terminal-line: rgba(84, 84, 88, 0.5);
+  --code-bg: #161618;
+  --code-text: #f2f2f7;
+
+  /* 阴影与焦点（深色以描边为主，阴影极轻） */
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.26);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.18);
+  --focus-ring: rgba(10, 132, 255, 0.6);
+
+  /* 兼容迁移期的旧装饰 token：Apple 风格下全部扁平化 */
+  --body-bg: #1c1c1e;
+  --body-grid-line: transparent;
+  --body-grid-mask: none;
+  --body-glow: none;
+  --body-glow-opacity: 0;
+  --sidebar-bg: rgba(30, 30, 32, 0.72);
+  --topbar-bg: rgba(28, 28, 30, 0.62);
+
+  /* 旧圆角名保留 */
+  --radius-xl: 24px;
+  --radius-lg: 18px;
   --radius-md: 12px;
-  --focus-ring: rgba(56, 189, 248, 0.55);
-  --body-bg:
-    radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.09), transparent 26%),
-    radial-gradient(circle at 100% 0%, rgba(96, 165, 250, 0.07), transparent 28%),
-    linear-gradient(180deg, #0b1322 0%, #0c1526 52%, #0a111f 100%);
-  --body-grid-line: rgba(148, 163, 184, 0.05);
-  --body-grid-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 88%);
-  --body-glow:
-    radial-gradient(circle at 16% 10%, rgba(56, 189, 248, 0.1), transparent 16%),
-    radial-gradient(circle at 82% 12%, rgba(240, 179, 92, 0.07), transparent 14%);
-  --body-glow-opacity: 0.5;
-  --sidebar-bg:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.94), rgba(19, 30, 51, 0.96)),
-    rgba(19, 30, 51, 0.82);
-  --topbar-bg:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.96), rgba(19, 30, 51, 0.94)),
-    rgba(19, 30, 51, 0.84);
-  --surface-card: var(--panel-strong);
-  --surface-soft:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.84), rgba(19, 30, 51, 0.92)),
-    rgba(13, 21, 36, 0.7);
-  --surface-control:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.96), rgba(19, 30, 51, 0.92)),
-    rgba(13, 21, 36, 0.7);
-  --surface-control-strong:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.98), rgba(19, 30, 51, 0.96)),
-    rgba(19, 30, 51, 0.96);
-  --surface-field:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.96), rgba(19, 30, 51, 0.94)),
-    rgba(19, 30, 51, 0.88);
-  --surface-field-disabled: rgba(19, 30, 51, 0.9);
-  --surface-hover: rgba(56, 189, 248, 0.07);
-  --surface-selected:
-    linear-gradient(135deg, rgba(96, 165, 250, 0.08), rgba(56, 189, 248, 0.08)),
-    rgba(19, 30, 51, 0.78);
-  --surface-popover:
-    linear-gradient(180deg, rgba(19, 30, 51, 0.98), rgba(19, 30, 51, 0.96)),
-    rgba(19, 30, 51, 0.97);
-  --surface-modal:
-    radial-gradient(circle at top right, rgba(56, 189, 248, 0.1), transparent 28%),
-    linear-gradient(180deg, rgba(19, 30, 51, 0.99), rgba(19, 30, 51, 0.96)),
-    rgba(19, 30, 51, 0.98);
-  --surface-modal-backdrop: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.72));
-  --surface-modal-footer:
-    linear-gradient(180deg, rgba(243, 248, 251, 0), rgba(19, 30, 51, 0.96) 24%, rgba(19, 30, 51, 0.99));
-  --terminal-bg:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0)),
-    rgba(14, 22, 33, 0.92);
-  --terminal-text: #dffeff;
-  --terminal-muted: rgba(216, 246, 255, 0.62);
-  --terminal-line: rgba(135, 161, 186, 0.22);
-  --code-bg: rgba(4, 10, 17, 0.9);
-  --code-text: #d8f6ff;
-  --success-text: #6ee7b7;
-  --warning-text: #fcd34d;
-  --danger-text: #fca5a5;
-  --info-text: #93c5fd;
+
+  /* 度量标度（design-apple §1/§4） */
+  --fs-1: 12px;
+  --fs-2: 13px;
+  --fs-3: 15px;
+  --fs-4: 17px;
+  --fs-5: 22px;
+  --fs-6: 28px;
+  --fs-7: 34px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* 动效标度（design-apple §5） */
+  --t-fast: 150ms;
+  --t-base: 250ms;
+  --t-slow: 400ms;
+  --t-page: 500ms;
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* 语义混色层（theme-adaptive：color-mix 在 <html> 上解析，随主题自动换底）
+     由 apple-pages-1 建议收编，见 docs/design-apple.md */
+  --surface-inset: color-mix(in srgb, var(--muted) 8%, transparent);
+  --surface-inset-strong: color-mix(in srgb, var(--muted) 14%, transparent);
+  --tint-accent-soft: color-mix(in srgb, var(--cyan) 8%, transparent);
+  --tint-status-line: color-mix(in srgb, var(--yellow) 24%, transparent);
+  --tint-status-line-strong: color-mix(in srgb, var(--yellow) 40%, transparent);
+  --tint-danger-line: color-mix(in srgb, var(--red) 24%, transparent);
+  --row-selected-line: color-mix(in srgb, var(--accent) 22%, transparent);
+  --bar-track: color-mix(in srgb, var(--muted) 16%, transparent);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f7fa;
-  --bg-soft: #eef3f7;
-  --bg-elevated: rgba(255, 255, 255, 0.98);
-  --panel: rgba(255, 255, 255, 0.88);
-  --panel-strong: rgba(255, 255, 255, 0.96);
-  --line: rgba(86, 107, 132, 0.18);
-  --line-strong: rgba(68, 88, 112, 0.32);
-  --text: #172033;
-  --muted: #617089;
-  --text-inverse: #f8fafc;
-  --muted-inverse: #cbd5e1;
-  --accent: #b15f16;
-  --accent-soft: rgba(177, 95, 22, 0.11);
-  --cyan: #087ea4;
-  --cyan-soft: rgba(8, 126, 164, 0.1);
-  --green: #16845c;
-  --green-soft: rgba(22, 132, 92, 0.1);
-  --yellow: #b77905;
-  --yellow-soft: rgba(183, 121, 5, 0.12);
-  --red: #c2413a;
-  --red-soft: rgba(194, 65, 58, 0.1);
-  --blue: #2563a9;
-  --blue-soft: rgba(37, 99, 169, 0.1);
-  --shadow-lg: 0 22px 52px rgba(29, 43, 62, 0.16);
-  --shadow-md: 0 10px 26px rgba(29, 43, 62, 0.1);
-  --focus-ring: rgba(8, 126, 164, 0.45);
-  --body-bg:
-    radial-gradient(circle at 0% 0%, rgba(8, 126, 164, 0.08), transparent 24%),
-    radial-gradient(circle at 100% 0%, rgba(177, 95, 22, 0.06), transparent 26%),
-    linear-gradient(180deg, #f7f9fb 0%, #eef3f7 56%, #f6f8fb 100%);
-  --body-grid-line: rgba(86, 107, 132, 0.07);
-  --body-grid-mask: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 88%);
-  --body-glow:
-    radial-gradient(circle at 18% 10%, rgba(8, 126, 164, 0.06), transparent 16%),
-    radial-gradient(circle at 82% 12%, rgba(177, 95, 22, 0.05), transparent 14%);
-  --body-glow-opacity: 0.75;
-  --sidebar-bg:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 252, 0.98)),
-    rgba(241, 245, 249, 0.88);
-  --topbar-bg:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 252, 0.96)),
-    rgba(255, 255, 255, 0.86);
-  --surface-card: rgba(255, 255, 255, 0.96);
-  --surface-soft:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 249, 252, 0.95)),
-    rgba(255, 255, 255, 0.82);
-  --surface-control:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 245, 249, 0.94)),
-    rgba(255, 255, 255, 0.84);
-  --surface-control-strong:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(247, 250, 252, 0.97)),
-    rgba(255, 255, 255, 0.92);
-  --surface-field:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(248, 250, 252, 0.98)),
-    rgba(255, 255, 255, 0.94);
-  --surface-field-disabled: rgba(230, 236, 243, 0.82);
-  --surface-hover: rgba(8, 126, 164, 0.06);
-  --surface-selected:
-    linear-gradient(135deg, rgba(8, 126, 164, 0.08), rgba(177, 95, 22, 0.05)),
-    rgba(255, 255, 255, 0.92);
-  --surface-popover:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(247, 250, 252, 0.98)),
-    rgba(255, 255, 255, 0.96);
-  --surface-modal:
-    radial-gradient(circle at top right, rgba(8, 126, 164, 0.06), transparent 28%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(247, 250, 252, 0.98)),
-    rgba(255, 255, 255, 0.98);
-  --surface-modal-backdrop: linear-gradient(180deg, rgba(15, 23, 42, 0.28), rgba(15, 23, 42, 0.42));
-  --surface-modal-footer:
-    linear-gradient(180deg, rgba(247, 250, 252, 0), rgba(247, 250, 252, 0.94) 24%, rgba(255, 255, 255, 0.98));
-  --terminal-bg:
-    radial-gradient(circle at top right, rgba(57, 109, 180, 0.14), transparent 40%),
-    rgba(4, 10, 17, 0.96);
-  --terminal-text: #d8f6ff;
-  --terminal-muted: rgba(216, 246, 255, 0.62);
-  --terminal-line: rgba(135, 161, 186, 0.22);
-  --code-bg: rgba(4, 10, 17, 0.92);
-  --code-text: #d8f6ff;
-  --success-text: #10734f;
-  --warning-text: #9a5b00;
-  --danger-text: #b42318;
-  --info-text: #1d5f9f;
-}
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]),
-  :root[data-theme="system"] {
-    color-scheme: light;
-    --bg: #f5f7fa;
-    --bg-soft: #eef3f7;
-    --bg-elevated: rgba(255, 255, 255, 0.98);
-    --panel: rgba(255, 255, 255, 0.88);
-    --panel-strong: rgba(255, 255, 255, 0.96);
-    --line: rgba(86, 107, 132, 0.18);
-    --line-strong: rgba(68, 88, 112, 0.32);
-    --text: #172033;
-    --muted: #617089;
-    --text-inverse: #f8fafc;
-    --muted-inverse: #cbd5e1;
-    --accent: #b15f16;
-    --accent-soft: rgba(177, 95, 22, 0.11);
-    --cyan: #087ea4;
-    --cyan-soft: rgba(8, 126, 164, 0.1);
-    --green: #16845c;
-    --green-soft: rgba(22, 132, 92, 0.1);
-    --yellow: #b77905;
-    --yellow-soft: rgba(183, 121, 5, 0.12);
-    --red: #c2413a;
-    --red-soft: rgba(194, 65, 58, 0.1);
-    --blue: #2563a9;
-    --blue-soft: rgba(37, 99, 169, 0.1);
-    --shadow-lg: 0 22px 52px rgba(29, 43, 62, 0.16);
-    --shadow-md: 0 10px 26px rgba(29, 43, 62, 0.1);
-    --focus-ring: rgba(8, 126, 164, 0.45);
-    --body-bg:
-      radial-gradient(circle at 0% 0%, rgba(8, 126, 164, 0.08), transparent 24%),
-      radial-gradient(circle at 100% 0%, rgba(177, 95, 22, 0.06), transparent 26%),
-      linear-gradient(180deg, #f7f9fb 0%, #eef3f7 56%, #f6f8fb 100%);
-    --body-grid-line: rgba(86, 107, 132, 0.07);
-    --body-grid-mask: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 88%);
-    --body-glow:
-      radial-gradient(circle at 18% 10%, rgba(8, 126, 164, 0.06), transparent 16%),
-      radial-gradient(circle at 82% 12%, rgba(177, 95, 22, 0.05), transparent 14%);
-    --body-glow-opacity: 0.75;
-    --sidebar-bg:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 252, 0.98)),
-      rgba(241, 245, 249, 0.88);
-    --topbar-bg:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 252, 0.96)),
-      rgba(255, 255, 255, 0.86);
-    --surface-card: rgba(255, 255, 255, 0.96);
-    --surface-soft:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 249, 252, 0.95)),
-      rgba(255, 255, 255, 0.82);
-    --surface-control:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 245, 249, 0.94)),
-      rgba(255, 255, 255, 0.84);
-    --surface-control-strong:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(247, 250, 252, 0.97)),
-      rgba(255, 255, 255, 0.92);
-    --surface-field:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(248, 250, 252, 0.98)),
-      rgba(255, 255, 255, 0.94);
-    --surface-field-disabled: rgba(230, 236, 243, 0.82);
-    --surface-hover: rgba(8, 126, 164, 0.06);
-    --surface-selected:
-      linear-gradient(135deg, rgba(8, 126, 164, 0.08), rgba(177, 95, 22, 0.05)),
-      rgba(255, 255, 255, 0.92);
-    --surface-popover:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(247, 250, 252, 0.98)),
-      rgba(255, 255, 255, 0.96);
-    --surface-modal:
-      radial-gradient(circle at top right, rgba(8, 126, 164, 0.06), transparent 28%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(247, 250, 252, 0.98)),
-      rgba(255, 255, 255, 0.98);
-    --surface-modal-backdrop: linear-gradient(180deg, rgba(15, 23, 42, 0.28), rgba(15, 23, 42, 0.42));
-    --surface-modal-footer:
-      linear-gradient(180deg, rgba(247, 250, 252, 0), rgba(247, 250, 252, 0.94) 24%, rgba(255, 255, 255, 0.98));
-    --terminal-bg:
-      radial-gradient(circle at top right, rgba(57, 109, 180, 0.14), transparent 40%),
-      rgba(4, 10, 17, 0.96);
-    --terminal-text: #d8f6ff;
-    --terminal-muted: rgba(216, 246, 255, 0.62);
-    --terminal-line: rgba(135, 161, 186, 0.22);
-    --code-bg: rgba(4, 10, 17, 0.92);
-    --code-text: #d8f6ff;
-    --success-text: #10734f;
-    --warning-text: #9a5b00;
-    --danger-text: #b42318;
-    --info-text: #1d5f9f;
-  }
+  --bg: #f5f5f7;
+  --bg-soft: #ededf0;
+  --bg-elevated: #ffffff;
+  --bg-wash: rgba(0, 122, 255, 0.07);
+  --panel: #ffffff;
+  --panel-strong: #ffffff;
+  --surface-card: #ffffff;
+  --surface-soft: #ffffff;
+  --surface-control: #ffffff;
+  --surface-control-strong: #ffffff;
+  --surface-field: #ffffff;
+  --surface-field-disabled: #ededf0;
+  --surface-hover: rgba(120, 120, 128, 0.12);
+  --surface-selected: rgba(0, 122, 255, 0.12);
+  --surface-popover: rgba(255, 255, 255, 0.86);
+  --surface-modal: #ffffff;
+  --surface-modal-backdrop: rgba(0, 0, 0, 0.32);
+  --surface-modal-footer: #ffffff;
+
+  --line: rgba(60, 60, 67, 0.18);
+  --line-strong: rgba(60, 60, 67, 0.29);
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --text-inverse: #f5f5f7;
+  --muted-inverse: #a1a1a6;
+
+  --accent: #007aff;
+  --accent-soft: rgba(0, 122, 255, 0.1);
+  --cyan: #007aff;
+  --cyan-soft: rgba(0, 122, 255, 0.1);
+  --green: #34c759;
+  --green-soft: rgba(52, 199, 89, 0.12);
+  --yellow: #ff9f0a;
+  --yellow-soft: rgba(255, 159, 10, 0.12);
+  --red: #ff3b30;
+  --red-soft: rgba(255, 59, 48, 0.12);
+  --blue: #007aff;
+  --blue-soft: rgba(0, 122, 255, 0.1);
+  --on-accent: #ffffff;
+  --success-text: #248a3d;
+  --warning-text: #b25a00;
+  --danger-text: #d70015;
+  --info-text: #0040dd;
+
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --focus-ring: rgba(0, 122, 255, 0.5);
+
+  --body-bg: #f5f5f7;
+  --sidebar-bg: rgba(246, 246, 248, 0.72);
+  --topbar-bg: rgba(249, 249, 251, 0.62);
 }

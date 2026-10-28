@@ -44,6 +44,13 @@ export function createPageRenderRuntime({
   setupTokensPage,
   shellTemplate,
 }) {
+  // 首帧门控（motion.md M1 / design-apple §5.3）：
+  // #page-content 在 hydrate 前带 data-rendered="0"，此时 CSS 允许 .fade-up 播放交错入场；
+  // 首次 renderCurrentContent 完成后（等入场窗口走完）翻到 "1"，此后 139 处重渲染
+  // 都不再触发入场动画——搜索防抖/轮询不再整页闪跳。
+  // 窗口 = --t-slow 400ms + 最大交错延迟 200ms + 余量。
+  const FIRST_RENDER_GATE_MS = 700;
+
   function renderCurrentContent() {
     const navCount = documentRef.getElementById("nav-node-count");
     if (navCount) navCount.textContent = String(appState.nodes.length);
@@ -118,6 +125,7 @@ export function createPageRenderRuntime({
 
     const pageContent = documentRef.getElementById("page-content");
     if (pageContent) {
+      pageContent.dataset.rendered = "0";
       pageContent.innerHTML = `
         <div class="page-loading" role="status" aria-live="polite">
           <div class="page-loading-spinner" aria-hidden="true"></div>
@@ -132,6 +140,14 @@ export function createPageRenderRuntime({
       await refreshMetrics();
     }
     renderCurrentContent();
+
+    if (pageContent) {
+      // 交错入场播完后再关门：窗口内（约 0.7s）用户来不及触发重渲染，
+      // 窗口后所有 renderCurrentContent 调用都不再重放 fade-up。
+      setTimeout(() => {
+        pageContent.dataset.rendered = "1";
+      }, FIRST_RENDER_GATE_MS);
+    }
 
     setupModal();
     setupManualModal();

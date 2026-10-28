@@ -320,8 +320,12 @@ export function createNodeAssetModalsModule(dependencies) {
     const open = () => {
       refreshManualSelects();
       modal.classList.add("open");
+      closeButton.focus();
     };
-    const close = () => modal.classList.remove("open");
+    const close = () => {
+      modal.classList.remove("open");
+      openButton?.focus();
+    };
 
     bindManualModalEvents({
       modal,

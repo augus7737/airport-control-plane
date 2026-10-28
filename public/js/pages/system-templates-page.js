@@ -1,3 +1,5 @@
+import { confirmDialog, showToast } from "../components/feedback.js";
+
 function createEmptyDraft() {
   return {
     name: "",
@@ -199,7 +201,11 @@ export function createSystemTemplatesPageModule(dependencies) {
       return;
     }
 
-    const confirmed = windowRef.confirm(`确认删除系统模板“${template.name || template.id}”吗？`);
+    const confirmed = await confirmDialog({
+      title: "删除系统模板",
+      message: `确认删除系统模板“${template.name || template.id}”吗？`,
+      danger: true,
+    });
     if (!confirmed) {
       return;
     }
@@ -712,12 +718,12 @@ export function createSystemTemplatesPageModule(dependencies) {
       };
 
       if (!payload.name) {
-        windowRef.alert("请先填写系统模板名称。");
+        showToast("请先填写系统模板名称。", { tone: "warn" });
         return;
       }
 
       if (!payload.script_body) {
-        windowRef.alert("请先填写脚本内容。");
+        showToast("请先填写脚本内容。", { tone: "warn" });
         return;
       }
 
@@ -831,7 +837,7 @@ export function createSystemTemplatesPageModule(dependencies) {
       };
 
       if (!payload.template_id) {
-        windowRef.alert("请先选择一个系统模板。");
+        showToast("请先选择一个系统模板。", { tone: "warn" });
         return;
       }
 

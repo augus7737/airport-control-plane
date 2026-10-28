@@ -1,28 +1,30 @@
+/* 注册令牌页（docs/design-apple.md）：全部走 --sp/--fs/--r 标度，零字面量色值。 */
+
 body[data-page="tokens"] .content {
-  padding: 20px;
+  padding: var(--sp-5);
 }
 
 body[data-page="tokens"] .metrics-grid {
-  gap: 10px;
+  gap: var(--sp-3);
 }
 
 body[data-page="tokens"] .metrics-grid .panel-body {
-  padding: 14px 15px;
+  padding: var(--sp-4);
 }
 
 body[data-page="tokens"] .tokens-workspace {
-  margin-top: 18px;
+  margin-top: var(--sp-4);
   grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.72fr);
   align-items: start;
 }
 
 body[data-page="tokens"] .tokens-workspace .aside-stack {
-  gap: 14px;
+  gap: var(--sp-4);
 }
 
 body[data-page="tokens"] .tokens-workspace .aside-stack > .panel:first-child {
   position: sticky;
-  top: 18px;
+  top: var(--sp-4);
 }
 
 body[data-page="tokens"] .tokens-table-shell table {
@@ -32,11 +34,11 @@ body[data-page="tokens"] .tokens-table-shell table {
 
 body[data-page="tokens"] .tokens-table-shell th,
 body[data-page="tokens"] .tokens-table-shell td {
-  padding: 10px 12px;
+  padding: var(--sp-2) var(--sp-3);
 }
 
 body[data-page="tokens"] .tokens-table-shell th {
-  font-size: 11px;
+  font-size: var(--fs-1);
 }
 
 body[data-page="tokens"] .token-actions {
@@ -45,24 +47,24 @@ body[data-page="tokens"] .token-actions {
 
 body[data-page="tokens"] .token-table-button {
   min-height: 32px;
-  padding-inline: 10px;
-  font-size: 12px;
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-1);
 }
 
 body[data-page="tokens"] .token-inline-action {
   min-height: 28px;
-  padding-inline: 10px;
+  padding-inline: var(--sp-3);
 }
 
 body[data-page="tokens"] .token-inline-note {
-  margin-top: 6px;
+  margin-top: var(--sp-2);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--fs-1);
   line-height: 1.45;
 }
 
 body[data-page="tokens"] .detail-kv {
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 @media (max-width: 1180px) {

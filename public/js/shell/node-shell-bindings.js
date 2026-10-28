@@ -1,3 +1,5 @@
+import { confirmDialog } from "../components/feedback.js";
+
 export function createNodeShellBindingsModule(dependencies) {
   const {
     appState,
@@ -131,7 +133,13 @@ export function createNodeShellBindingsModule(dependencies) {
         return;
       }
 
-      if (!windowRef.confirm("确认结束当前 Web Shell 会话吗？会话中正在运行的进程可能被终止。")) {
+      const confirmed = await confirmDialog({
+        title: "结束 Web Shell 会话",
+        message: "会话中正在运行的进程可能被终止。",
+        confirmLabel: "结束会话",
+        danger: true,
+      });
+      if (!confirmed) {
         return;
       }
 

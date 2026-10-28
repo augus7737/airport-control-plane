@@ -13,6 +13,91 @@ export function createShellTemplateModule(dependencies) {
     tokenModalTemplate,
   } = dependencies;
 
+  // SF 风格描边图标（design-apple §6：stroke 1.7、圆角线帽），按 navGroups 的 icon 字段取用。
+  const NAV_ICONS = {
+    gauge: [
+      "M4.8 17.8a8.4 8.4 0 1 1 14.4 0",
+      "M12 13.2l3.4-4",
+      "M10.8 13.6a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0",
+    ],
+    server: [
+      "M5.5 5.5h13a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z",
+      "M5.5 13.5h13a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z",
+      "M8 8h.01",
+      "M8 16h.01",
+    ],
+    terminal: [
+      "M5 5.5h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1z",
+      "m7.5 10 2.5 2.5-2.5 2.5",
+      "M13 15h4",
+    ],
+    tasks: [
+      "M3.5 7h2.2l1.6-2.4L9.7 7",
+      "M13 6h7.5",
+      "M3.5 13h2.2l1.6-2.4L9.7 13",
+      "M13 12h7.5",
+      "M3.5 19h2.2l1.6-2.4L9.7 19",
+      "M13 18h7.5",
+    ],
+    pulse: ["M3 12.5h3.5L9 6l3.5 12L15 9.5l1.5 3H21"],
+    key: [
+      "M11.6 8a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0",
+      "M10.6 10.6 19.8 19.8",
+      "M14.8 19.8 19.8 14.8",
+    ],
+    users: [
+      "M8.8 4.6a3.3 3.3 0 1 1 0 6.6a3.3 3.3 0 1 1 0-6.6",
+      "M2.8 19.2a6 6 0 0 1 12 0",
+      "M15.8 5.6a3.3 3.3 0 0 1 0 4.6",
+      "M17.6 19.2a6 6 0 0 0-2.2-4.4",
+    ],
+    sliders: [
+      "M4.5 7.5h15",
+      "M14 5v5",
+      "M4.5 12.5h15",
+      "M9 10v5",
+      "M4.5 17.5h15",
+      "M17 15v5",
+    ],
+    send: [
+      "M20.5 3.5 3.9 10.1a.6.6 0 0 0 .05 1.12l6.5 2.3 2.3 6.5a.6.6 0 0 0 1.12.05z",
+      "M10.45 13.55 20.5 3.5",
+    ],
+    user: [
+      "M15.6 8a3.6 3.6 0 1 1-7.2 0a3.6 3.6 0 1 1 7.2 0",
+      "M4.8 20a7.2 7.2 0 0 1 14.4 0",
+    ],
+    layers: [
+      "m12 3.8 8.4 4.1-8.4 4.1-8.4-4.1z",
+      "m3.6 12 8.4 4.1 8.4-4.1",
+      "m3.6 16.1 8.4 4.1 8.4-4.1",
+    ],
+    network: [
+      "M8.6 6.8a2.4 2.4 0 1 1-4.8 0a2.4 2.4 0 1 1 4.8 0",
+      "M20.2 6.8a2.4 2.4 0 1 1-4.8 0a2.4 2.4 0 1 1 4.8 0",
+      "M14.4 17.2a2.4 2.4 0 1 1-4.8 0a2.4 2.4 0 1 1 4.8 0",
+      "M7.4 9.4 10.8 15",
+      "M16.6 9.4 13.2 15",
+      "M9.2 6.8h6.2",
+    ],
+    cloud: [
+      "M6.8 18.6a4.6 4.6 0 1 1 .9-9.1",
+      "M7.7 9.5a6.1 6.1 0 0 1 11.8 1.9",
+      "M19.5 11.4a3.6 3.6 0 0 1-.9 7.2",
+      "M6.8 18.6h11.8",
+    ],
+  };
+
+  function renderNavIcon(name) {
+    const paths = NAV_ICONS[name];
+    if (!paths) {
+      return "";
+    }
+    return `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths
+      .map((d) => `<path d="${d}"/>`)
+      .join("")}</svg>`;
+  }
+
   function renderNavGroups(activeKey) {
     return navGroups
       .map(
@@ -24,7 +109,8 @@ export function createShellTemplateModule(dependencies) {
               .map(
                 (item) => `
                 <a class="nav-item ${item.key === activeKey ? "active" : ""}" href="${item.href}">
-                  <span>${item.label}</span>
+                  ${renderNavIcon(item.icon)}
+                  <span class="nav-text">${item.label}</span>
                   <span>${item.key === "nodes" ? '<span id="nav-node-count">0</span>' : ""}</span>
                 </a>
               `,
@@ -96,7 +182,16 @@ export function createShellTemplateModule(dependencies) {
             <p>基础设施与运维工作台</p>
           </div>
         </div>
-        ${navHtml}
+        <button
+          class="button quiet mobile-nav-toggle"
+          id="mobile-nav-toggle"
+          type="button"
+          aria-controls="sidebar-nav"
+          aria-expanded="false"
+        >菜单</button>
+        <nav class="sidebar-nav" id="sidebar-nav" aria-label="主导航">
+          ${navHtml}
+        </nav>
       </aside>
       <main class="content">
         <div class="topbar fade-up">
@@ -151,6 +246,10 @@ export function createShellTemplateModule(dependencies) {
               </button>
             </div>
           </div>
+        </div>
+        <div class="page-titlebar fade-up">
+          <h2>${meta.title}</h2>
+          ${meta.subtitle ? `<p>${meta.subtitle}</p>` : ""}
         </div>
         ${
           showBootstrapHero

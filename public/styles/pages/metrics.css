@@ -1,5 +1,15 @@
+/* metrics.css — Apple 化页面层（docs/design-apple.md）
+ * 本页无主题补丁块；rem 字号全部收敛到 --fs-*（px 单轨）。
+ * 图表/进度条颜色一律从语义 token 读取（--cyan 即系统蓝、--yellow、--red），
+ * 删除全部渐变填充，改实色；轨道底色用 color-mix 派生。
+ * 建议 lead 收编的语义 token（本页暂用 color-mix 表达）：
+ *   --surface-inset      卡片内嵌弱底（现 color-mix(in srgb, var(--muted) 8%, transparent)）
+ *   --tint-accent-soft   强调色弱底提示（现 color-mix(in srgb, var(--cyan) 8%, transparent)）
+ *   --bar-track          进度条轨道底（现 color-mix(in srgb, var(--muted) 16%, transparent)）
+ */
+
 body[data-page="metrics"] .metrics-grid .panel-body {
-  gap: 6px;
+  gap: var(--sp-2);
 }
 
 body[data-page="metrics"] .metrics-workspace {
@@ -9,27 +19,27 @@ body[data-page="metrics"] .metrics-workspace {
 body[data-page="metrics"] .metric-auto {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   flex: none;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-2);
   white-space: nowrap;
 }
 
 body[data-page="metrics"] .metric-collect-note {
-  margin: 4px 0 12px;
-  padding: 9px 12px;
+  margin: var(--sp-1) 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(56, 189, 248, 0.07);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
   color: var(--text);
-  font-size: 0.84rem;
+  font-size: var(--fs-2);
 }
 
 body[data-page="metrics"] .metric-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 14px;
+  gap: var(--sp-3);
 }
 
 body[data-page="metrics"] .metric-card {
@@ -39,14 +49,14 @@ body[data-page="metrics"] .metric-card {
 
 body[data-page="metrics"] .metric-card .panel-body {
   display: grid;
-  gap: 14px;
+  gap: var(--sp-3);
 }
 
 body[data-page="metrics"] .metric-card-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 body[data-page="metrics"] .metric-card-head .node-meta {
@@ -68,35 +78,35 @@ body[data-page="metrics"] .metric-card-head .node-id {
 
 body[data-page="metrics"] .metric-meters {
   display: grid;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 body[data-page="metrics"] .metric-meter-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
 }
 
 body[data-page="metrics"] .metric-meter-head strong {
   font-variant-numeric: tabular-nums;
-  font-size: 0.95rem;
+  font-size: var(--fs-3);
 }
 
 body[data-page="metrics"] .metric-meter-foot {
-  margin-top: 5px;
+  margin-top: var(--sp-1);
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-1);
   font-variant-numeric: tabular-nums;
 }
 
 body[data-page="metrics"] .bar > span.tone-warn {
-  background: linear-gradient(90deg, var(--cyan), var(--yellow));
+  background: var(--yellow);
 }
 
 body[data-page="metrics"] .bar > span.tone-danger {
-  background: linear-gradient(90deg, var(--yellow), var(--red));
+  background: var(--red);
 }
 
 /* 未知态不能画成 0%：轨道改成虚线空槽，运维一眼能分清"没采到"和"真的是空" */
@@ -109,38 +119,38 @@ body[data-page="metrics"] .meter-unknown .bar {
 body[data-page="metrics"] .metric-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 body[data-page="metrics"] .metric-fact {
   display: grid;
-  gap: 3px;
-  padding: 9px 10px;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(148, 163, 184, 0.05);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
 }
 
 body[data-page="metrics"] .metric-fact span {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-1);
 }
 
 body[data-page="metrics"] .metric-fact strong {
-  font-size: 0.86rem;
+  font-size: var(--fs-2);
   font-variant-numeric: tabular-nums;
 }
 
 body[data-page="metrics"] .metric-alerts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 
 body[data-page="metrics"] .metric-chip {
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.74rem;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-1);
   font-weight: 600;
 }
 
@@ -156,20 +166,20 @@ body[data-page="metrics"] .metric-chip.danger {
 
 body[data-page="metrics"] .metric-spark {
   display: grid;
-  gap: 4px;
+  gap: var(--sp-1);
 }
 
 body[data-page="metrics"] .metric-spark-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 body[data-page="metrics"] .metric-spark-bars {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: var(--sp-1);
   height: 44px;
   /* 空闲节点的柱子高度接近 0，没有基线看起来像整块缺失 */
   border-bottom: 1px solid var(--line);
@@ -178,29 +188,29 @@ body[data-page="metrics"] .metric-spark-bars {
 body[data-page="metrics"] .metric-spark-bars i {
   flex: 1 1 0;
   min-width: 6px;
-  border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(180deg, var(--cyan), rgba(56, 189, 248, 0.35));
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: var(--cyan);
 }
 
 body[data-page="metrics"] .metric-spark-bars i.tone-warn {
-  background: linear-gradient(180deg, var(--yellow), rgba(251, 191, 36, 0.35));
+  background: var(--yellow);
 }
 
 body[data-page="metrics"] .metric-spark-bars i.tone-danger {
-  background: linear-gradient(180deg, var(--red), rgba(248, 113, 113, 0.35));
+  background: var(--red);
 }
 
 body[data-page="metrics"] .metric-spark-axis {
   display: flex;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--fs-1);
 }
 
 body[data-page="metrics"] .metric-listeners {
-  padding: 9px 11px;
-  border-radius: 12px;
-  font-size: 0.78rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  font-size: var(--fs-1);
 }
 
 body[data-page="metrics"] .metric-listeners.ok {
@@ -209,24 +219,24 @@ body[data-page="metrics"] .metric-listeners.ok {
 }
 
 body[data-page="metrics"] .metric-listeners.warn {
-  border: 1px solid rgba(251, 191, 36, 0.4);
+  border: 1px solid color-mix(in srgb, var(--yellow) 40%, transparent);
   background: var(--yellow-soft);
   display: grid;
-  gap: 7px;
+  gap: var(--sp-2);
 }
 
 body[data-page="metrics"] .metric-listener-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--sp-1);
 }
 
 body[data-page="metrics"] .metric-port {
-  padding: 2px 8px;
+  padding: var(--sp-1) var(--sp-2);
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: rgba(13, 21, 36, 0.5);
-  font-size: 0.72rem;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  font-size: var(--fs-1);
 }
 
 body[data-page="metrics"] .metric-card-foot {
@@ -234,8 +244,8 @@ body[data-page="metrics"] .metric-card-foot {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 4px;
+  gap: var(--sp-3);
+  padding-top: var(--sp-1);
   border-top: 1px solid var(--line);
 }
 
@@ -245,18 +255,18 @@ body[data-page="metrics"] .metric-card-failure {
 
 body[data-page="metrics"] .metric-card-empty {
   display: grid;
-  gap: 10px;
+  gap: var(--sp-3);
   justify-items: center;
 }
 
 body[data-page="metrics"] .metric-raw {
-  margin: 6px 0 0;
-  padding: 8px 10px;
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(13, 21, 36, 0.6);
+  border-radius: var(--r-sm);
+  background: var(--code-bg);
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-1);
   white-space: pre-wrap;
   word-break: break-all;
 }
