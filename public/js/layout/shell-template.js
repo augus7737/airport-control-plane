@@ -146,6 +146,7 @@ export function createShellTemplateModule(dependencies) {
     const topbarLeftChips = [
       '<div class="chip"><span>环境</span><strong>本地控制面</strong></div>',
       '<div class="chip"><span>控制面</span><strong id="service-state">在线</strong></div>',
+      '<div class="chip"><span>更新于</span><strong id="data-updated-at">—</strong></div>',
     ];
 
     if (showProvisioningChips) {
@@ -153,7 +154,7 @@ export function createShellTemplateModule(dependencies) {
         '<div class="chip"><span>注册令牌</span><strong id="current-bootstrap-token">未配置</strong></div>',
       );
       topbarLeftChips.push(
-        `<div class="chip"><span>纳管地址</span><strong id="current-bootstrap-base">${escapeHtml(getPlatformBaseUrl())}</strong></div>`,
+        `<div class="chip"><span>纳管地址</span><strong id="current-bootstrap-base" title="${escapeHtml(getPlatformBaseUrl())}">${escapeHtml(getPlatformBaseUrl())}</strong></div>`,
       );
     }
 
@@ -183,7 +184,7 @@ export function createShellTemplateModule(dependencies) {
             </svg>
           </div>
           <div>
-            <h1>系统管理</h1>
+            <h1>机场控制面</h1>
             <p>基础设施与运维工作台</p>
           </div>
         </div>

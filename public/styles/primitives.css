@@ -502,7 +502,9 @@ tbody tr:last-child td {
 }
 
 .table-action-primary:hover {
-  background: var(--surface-selected);
+  /* 旧 hover 用 --surface-selected，和常态底色几乎同色（Δα≈0.02），
+     主操作反而比旁边 pill 反馈弱；改为 accent 加浓 */
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .table-action-pill:hover {
@@ -655,7 +657,10 @@ a.compact-action-item:active {
   background: var(--surface-control-strong);
 }
 
-/* hover 详情面板：frosted popover（§3） */
+/* hover 详情面板：frosted popover（§3）。
+   关闭态必须 display:none——旧版只压 opacity，358px 宽的隐藏面板照样撑出
+   滚动容器幽灵宽度（390 预览表实测 scrollW 481 元凶）。
+   display 走 allow-discrete + @starting-style，保住进出场淡入。 */
 .cell-hover-panel {
   position: absolute;
   top: calc(100% + var(--sp-2));
@@ -669,19 +674,32 @@ a.compact-action-item:active {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   box-shadow: var(--shadow-lg);
+  display: none;
   opacity: 0;
   transform: translateY(4px);
   pointer-events: none;
   transition:
     opacity var(--t-fast) var(--ease-apple),
-    transform var(--t-fast) var(--ease-apple);
+    transform var(--t-fast) var(--ease-apple),
+    display var(--t-fast) allow-discrete;
   overflow: auto;
   z-index: 96;
 }
 
 .cell-hover-card:hover .cell-hover-panel,
 .cell-hover-card:focus-within .cell-hover-panel {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
   pointer-events: auto;
+}
+
+@starting-style {
+  .cell-hover-card:hover .cell-hover-panel,
+  .cell-hover-card:focus-within .cell-hover-panel {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .cell-hover-card[data-panel-placement="top"] .cell-hover-panel {
@@ -738,12 +756,6 @@ a.compact-action-item:active {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.cell-hover-card:hover .cell-hover-panel,
-.cell-hover-card:focus-within .cell-hover-panel {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .status-cell-card .cell-hover-panel {
@@ -1274,91 +1286,82 @@ a.compact-action-item:active {
 }
 
 @media (max-width: 900px) {
+  /* ≤900 一律走「品牌行 + 菜单抽屉」：旧版把侧栏压成横向一条但不给收起
+     入口（toggle 只在 ≤720），768 平板带实测导航摊到 1697px 视口溢出。 */
   .app {
     grid-template-columns: 1fr;
   }
 
   .sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 100;
     height: auto;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--sp-3);
-    padding: var(--sp-2) var(--sp-4);
+    padding: var(--sp-3) var(--sp-3) var(--sp-2);
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-
-  .sidebar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .brand {
-    grid-template-columns: auto minmax(0, 1fr);
-    flex: 0 0 auto;
-    align-items: center;
-    gap: var(--sp-2);
-    margin-bottom: 0;
-  }
-
-  .sidebar-nav {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--sp-3);
-  }
-
-  .sidebar-nav-main,
-  .sidebar-nav-footer {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-  }
-
-  .sidebar-nav-main {
     overflow: visible;
   }
 
-  .sidebar-nav-footer {
-    padding-top: 0;
-    padding-left: var(--sp-3);
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-
-  .nav-group {
-    flex: 0 0 auto;
-    display: flex;
+  .sidebar .brand {
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--sp-2);
-    margin-top: 0;
-  }
-
-  .nav-group + .nav-group {
-    padding-left: var(--sp-3);
-    border-left: 1px solid var(--line);
-  }
-
-  .nav-label {
-    flex: 0 0 auto;
+    min-width: 0;
     margin-bottom: 0;
   }
 
-  .nav-list {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    grid-template-rows: 1fr;
-    gap: var(--sp-2);
+  button.mobile-nav-toggle {
+    display: inline-flex;
+    min-height: 44px;
   }
 
-  .nav-item {
-    min-width: max-content;
-    padding: 0 var(--sp-3);
-    white-space: nowrap;
+  .sidebar-nav {
+    display: none;
+    grid-column: 1 / -1;
+    max-height: min(70vh, 560px);
+    margin-top: var(--sp-2);
+    padding: var(--sp-2);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-popover);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar.mobile-nav-open .sidebar-nav {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--sp-2);
+    animation: fbFadeUp 150ms var(--ease-apple) both;
+  }
+
+  .sidebar .sidebar-nav-main,
+  .sidebar .sidebar-nav-footer {
+    display: block;
+  }
+
+  .sidebar .sidebar-nav-main {
+    overflow-y: auto;
+  }
+
+  .sidebar .sidebar-nav-footer {
+    order: -1;
+    margin-top: 0;
+    padding: 0 0 var(--sp-2);
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-group:first-child {
+    margin-top: 0;
+  }
+
+  .sidebar .nav-item {
+    width: 100%;
+    min-height: 44px;
   }
 }
 
@@ -1413,78 +1416,11 @@ a.compact-action-item:active {
     padding: var(--sp-4);
   }
 
-  .sidebar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding: var(--sp-3) var(--sp-3) var(--sp-2);
-    overflow: visible;
-  }
-
-  .sidebar .brand {
-    min-width: 0;
-  }
-
-  .mobile-nav-toggle {
-    display: inline-flex;
-    min-height: 36px;
-  }
-
-  .sidebar-nav {
-    display: none;
-    grid-column: 1 / -1;
-    max-height: min(70vh, 560px);
-    margin-top: var(--sp-2);
-    padding: var(--sp-2);
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--surface-popover);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .sidebar.mobile-nav-open .sidebar-nav {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: var(--sp-2);
-  }
-
-  .sidebar .sidebar-nav-main,
-  .sidebar .sidebar-nav-footer {
-    display: block;
-  }
-
-  .sidebar .sidebar-nav-main {
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .sidebar .sidebar-nav-footer {
-    margin-top: var(--sp-1);
-    padding-top: var(--sp-2);
-    padding-left: 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-
-  .sidebar .nav-group,
-  .sidebar .nav-group + .nav-group {
-    display: block;
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .sidebar .nav-list {
-    grid-auto-flow: row;
-    grid-auto-columns: 1fr;
-    grid-template-rows: none;
-  }
-
-  .sidebar .nav-item {
-    width: 100%;
+  /* 手机触控目标抬到可点面积（旧 26/30px 低于 HIG）；抽屉/按钮已在 ≤900 处理 */
+  .table-action-primary,
+  .table-action-pill,
+  .table-action-inline {
+    min-height: 34px;
   }
 
   .brand p,
@@ -1507,16 +1443,20 @@ a.compact-action-item:active {
   }
 
   .topbar-actions-main,
-  .topbar-auth,
-  .topbar-left {
+  .topbar-auth {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
+  /* 手机端顶栏不再挂状态芯片（实测吃掉 24% 首屏且不可见滚动条）；
+     关键状态在页内控制摘要/统计条里都有对应 */
+  .topbar-left {
+    display: none;
+  }
+
   .topbar-actions-main::-webkit-scrollbar,
-  .topbar-auth::-webkit-scrollbar,
-  .topbar-left::-webkit-scrollbar {
+  .topbar-auth::-webkit-scrollbar {
     display: none;
   }
 

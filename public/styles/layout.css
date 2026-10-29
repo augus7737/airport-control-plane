@@ -10,7 +10,7 @@
   min-height: 100vh;
 }
 
-/* 侧栏：frosted（design-apple §3：saturate(180%) blur(24px) + 半透明 surface）。
+/* 侧栏：frosted（design-apple §3：saturate(180%) blur(20px) + 半透明 surface）。
  * 背后的 --bg-wash 视口固定洗色给玻璃提供层次。 */
 .sidebar {
   position: sticky;
@@ -20,8 +20,8 @@
   padding: var(--sp-4) var(--sp-3) var(--sp-3);
   border-right: 1px solid var(--line);
   background: var(--sidebar-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   display: flex;
   flex-direction: column;
 }
@@ -49,7 +49,9 @@
   margin-top: 0;
 }
 
-.mobile-nav-toggle {
+button.mobile-nav-toggle {
+  /* 特异度必须压过同文件后文 .button{display:inline-flex}，
+     否则桌面端泄漏一个点了没反应的幽灵「菜单」按钮 */
   display: none;
 }
 
@@ -102,8 +104,7 @@
 .event p,
 .stage p,
 .page-hero p,
-.panel-title p,
-.sidebar-foot p {
+.panel-title p {
   color: var(--muted);
 }
 
@@ -162,13 +163,24 @@
 
 .nav-item.active {
   background: var(--surface-selected);
-  color: var(--accent);
+  /* --accent 在选中药丸底上只有 3.2:1；--info-text 为对比度校准过的同族色 */
+  color: var(--info-text);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sidebar-nav-main {
+  flex: 1 1 auto;
 }
 
 /* 卡片/面板基线：实色 --surface-card + 发丝线 + 轻阴影（§4）。
  * 深色主题以 1px --line 描边为主、阴影极轻；浅色主题同一配方下 --line 即发丝线。
  * --shadow-sm 尚未进 tokens.css：固定黑 alpha 兜底（阴影配方例外，已注释）。 */
-.sidebar-foot,
 .panel,
 .page-hero,
 .mini-card,
@@ -189,25 +201,6 @@
 .guide-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-}
-
-.sidebar-foot {
-  margin-top: var(--sp-4);
-  padding: var(--sp-3);
-  background: var(--surface-soft);
-  box-shadow: none;
-}
-
-.sidebar-foot h2 {
-  margin: 0;
-  font-size: var(--fs-2);
-  font-weight: 600;
-}
-
-.sidebar-foot p {
-  margin: var(--sp-2) 0 0;
-  font-size: var(--fs-1);
-  line-height: 1.4;
 }
 
 .content {
@@ -232,8 +225,8 @@
   border-bottom: 1px solid var(--line);
   border-radius: 0 0 var(--r-lg) var(--r-lg);
   background: var(--topbar-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: none;
 }
 
@@ -286,6 +279,18 @@
 .chip strong,
 .pill strong {
   color: var(--text);
+}
+
+/* 顶栏芯片里的长值（纳管地址/IPv6）省略号收尾，不再截半字符 */
+.topbar-left .chip strong {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#service-state.is-offline {
+  color: var(--red);
 }
 
 .provider-pill {
@@ -659,6 +664,8 @@ code,
   display: block;
   height: 100%;
   border-radius: inherit;
+  /* 刷新后比例变化要滑动过渡而不是硬切（上轮 M10 遗留） */
+  transition: width var(--t-base) var(--ease-apple);
 }
 
 .page-loading {

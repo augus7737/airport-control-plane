@@ -1,6 +1,7 @@
 export function createPageRenderRuntime({
   appState,
   documentRef,
+  fetchImpl,
   hydrateRuntimeStore,
   page,
   pageMeta,
@@ -52,6 +53,23 @@ export function createPageRenderRuntime({
   // 都不再触发入场动画——搜索防抖/轮询不再整页闪跳。
   // 窗口 = --t-slow 400ms + 最大交错延迟 200ms + 余量。
   const FIRST_RENDER_GATE_MS = 700;
+
+  // 「控制面 在线」不再当静态摆设（旧 F6）：接 /healthz 真实探活。
+  let serviceStateTimer = null;
+  async function syncServiceState() {
+    const el = documentRef.getElementById("service-state");
+    if (!el) {
+      return;
+    }
+    try {
+      const response = await fetchImpl("/healthz");
+      el.textContent = response.ok ? "在线" : "离线";
+      el.classList.toggle("is-offline", !response.ok);
+    } catch {
+      el.textContent = "离线";
+      el.classList.add("is-offline");
+    }
+  }
 
   function renderCurrentContent() {
     const navCount = documentRef.getElementById("nav-node-count");
@@ -145,6 +163,23 @@ export function createPageRenderRuntime({
       await refreshMetrics();
     }
     renderCurrentContent();
+
+    // 数据时效可见化（M1）：每次整页装载后盖「更新于」时间并接控制面探活
+    const updatedAt = documentRef.getElementById("data-updated-at");
+    if (updatedAt) {
+      updatedAt.textContent = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    }
+    const refreshButton = documentRef.getElementById("page-refresh");
+    if (refreshButton && refreshButton.dataset.bound !== "true") {
+      refreshButton.dataset.bound = "true";
+      refreshButton.addEventListener("click", () => {
+        void renderPage();
+      });
+    }
+    void syncServiceState();
+    if (!serviceStateTimer) {
+      serviceStateTimer = setInterval(() => void syncServiceState(), 60000);
+    }
 
     if (pageContent) {
       // 交错入场播完后再关门：窗口内（约 0.7s）用户来不及触发重渲染，

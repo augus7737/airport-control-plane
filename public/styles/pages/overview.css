@@ -26,17 +26,8 @@ body[data-page="overview"] .brand {
   margin-bottom: var(--sp-3);
 }
 
-body[data-page="overview"] .brand p,
-body[data-page="overview"] .sidebar-foot {
+body[data-page="overview"] .brand p {
   display: none;
-}
-
-/* 总览页的"紧凑侧栏"会藏掉后两个导航分组，这只在纵向侧栏成立。窄屏下侧栏收成顶部一行，
-   再藏就把发布中心、系统用户等入口整条弄丢了。 */
-@media (min-width: 901px) {
-  body[data-page="overview"] .sidebar .nav-group + .nav-group {
-    display: none;
-  }
 }
 
 body[data-page="overview"] .nav-group {
@@ -75,60 +66,6 @@ body[data-page="overview"] .topbar-actions .button {
   font-size: var(--fs-1);
 }
 
-body[data-page="overview"] .page-hero {
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-lg);
-}
-
-body[data-page="overview"] .page-hero h2 {
-  margin: var(--sp-2) 0 var(--sp-1);
-  font-size: clamp(var(--fs-5), 2.6vw, var(--fs-6));
-}
-
-body[data-page="overview"] .page-hero p {
-  max-width: 520px;
-  font-size: var(--fs-2);
-  line-height: 1.45;
-}
-
-body[data-page="overview"] .console {
-  margin-top: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-}
-
-body[data-page="overview"] .console-head {
-  margin-bottom: var(--sp-2);
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .bootstrap-command-pair {
-  gap: var(--sp-2);
-}
-
-body[data-page="overview"] .bootstrap-command-step-head {
-  gap: var(--sp-1);
-}
-
-body[data-page="overview"] .bootstrap-command-step-head strong {
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .bootstrap-command-step-index {
-  padding: var(--sp-1) var(--sp-2);
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .bootstrap-command-pair .command-box {
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-sm);
-}
-
-body[data-page="overview"] .bootstrap-command-pair .command-box code {
-  font-size: var(--fs-1);
-  line-height: 1.45;
-}
-
 body[data-page="overview"] .metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -152,6 +89,12 @@ body[data-page="overview"] .metrics-grid .stat-value {
   font-size: var(--fs-5);
 }
 
+/* 0 / 待补 这类占位值不值得 22px 大字号宣示，降一级弱化（V8） */
+body[data-page="overview"] .stat-value.is-muted {
+  color: var(--muted);
+  font-size: var(--fs-4);
+}
+
 body[data-page="overview"] .metrics-grid .stat-foot {
   margin-top: var(--sp-1);
   font-size: var(--fs-1);
@@ -164,12 +107,6 @@ body[data-page="overview"] .overview-focus {
   gap: var(--sp-3);
   margin-top: var(--sp-3);
   align-items: start;
-}
-
-body[data-page="overview"] .workspace {
-  grid-template-columns: minmax(0, 1.62fr) minmax(220px, 0.48fr);
-  gap: var(--sp-3);
-  margin-top: var(--sp-3);
 }
 
 body[data-page="overview"] .panel-body {
@@ -189,39 +126,6 @@ body[data-page="overview"] .panel-title p {
   margin-top: var(--sp-1);
   font-size: var(--fs-1);
   line-height: 1.45;
-}
-
-body[data-page="overview"] .detail-kv {
-  gap: var(--sp-1);
-}
-
-body[data-page="overview"] .kv-row {
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-sm);
-}
-
-body[data-page="overview"] .kv-row span:first-child {
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .kv-row strong {
-  font-size: var(--fs-1);
-  line-height: 1.4;
-}
-
-body[data-page="overview"] .stage {
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-}
-
-body[data-page="overview"] .stage strong {
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .stage p {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-1);
-  line-height: 1.4;
 }
 
 body[data-page="overview"] .event {
@@ -314,11 +218,16 @@ body[data-page="overview"] .table-action-inline {
   color: var(--muted);
   font-size: var(--fs-1);
   font-weight: 600;
+  transition: color var(--t-fast) var(--ease-apple);
 }
 
 body[data-page="overview"] .table-action-inline:hover,
 body[data-page="overview"] .table-action-inline:focus-visible {
   color: var(--cyan);
+}
+
+body[data-page="overview"] .table-action-inline:active {
+  transform: scale(0.96);
 }
 
 body[data-page="overview"] .overview-issue-pill {
@@ -345,57 +254,6 @@ body[data-page="overview"] .overview-issue-pill.yellow {
 body[data-page="overview"] .overview-issue-pill.blue {
   color: var(--info-text);
   background: var(--blue-soft);
-}
-
-body[data-page="overview"] .overview-shortcut-list {
-  display: grid;
-  gap: var(--sp-2);
-}
-
-body[data-page="overview"] .overview-shortcut {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding: var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--muted) 8%, transparent);
-  transition:
-    transform var(--t-fast) var(--ease-apple),
-    border-color var(--t-fast) var(--ease-apple),
-    background var(--t-fast) var(--ease-apple);
-}
-
-body[data-page="overview"] .overview-shortcut:hover,
-body[data-page="overview"] .overview-shortcut:focus-visible {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
-}
-
-body[data-page="overview"] .overview-shortcut-copy {
-  display: grid;
-  gap: var(--sp-1);
-}
-
-body[data-page="overview"] .overview-shortcut-copy strong {
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .overview-shortcut-copy span,
-body[data-page="overview"] .overview-shortcut-action {
-  font-size: var(--fs-1);
-  line-height: 1.4;
-}
-
-body[data-page="overview"] .overview-shortcut-copy span {
-  color: var(--muted);
-}
-
-body[data-page="overview"] .overview-shortcut-action {
-  color: var(--cyan);
-  white-space: nowrap;
 }
 
 body[data-page="overview"] .overview-table-stage .table-shell {
@@ -740,7 +598,40 @@ body[data-page="overview"] .country-bar.compact {
 }
 
 body[data-page="overview"] .list-table-preview {
-  min-width: 860px;
+  min-width: 560px;
+}
+
+/* 预览表在总览卡片里不应内滚（1440 实测 1133 > 1112 就是这格差）：
+   收紧内边距 + 公网地址列可折行 */
+body[data-page="overview"] .list-table-preview th,
+body[data-page="overview"] .list-table-preview td {
+  padding: var(--sp-2) var(--sp-2);
+}
+
+body[data-page="overview"] .list-table-preview td:nth-child(3) {
+  overflow-wrap: anywhere;
+}
+
+/* 窄屏砍低优先级列：≤900 藏「公网地址/配置」，≤720 再藏「资产」，
+   手机上是 节点/状态/操作 三列 + 行内详情兜底 */
+@media (max-width: 900px) {
+  body[data-page="overview"] .list-table-preview {
+    min-width: 0;
+  }
+
+  body[data-page="overview"] .list-table-preview th:nth-child(3),
+  body[data-page="overview"] .list-table-preview th:nth-child(4),
+  body[data-page="overview"] .list-table-preview td:nth-child(3),
+  body[data-page="overview"] .list-table-preview td:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  body[data-page="overview"] .list-table-preview th:nth-child(5),
+  body[data-page="overview"] .list-table-preview td:nth-child(5) {
+    display: none;
+  }
 }
 
 body[data-page="overview"] .list-table th,
@@ -768,10 +659,6 @@ body[data-page="overview"] .table-action-pill {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  body[data-page="overview"] .workspace {
-    grid-template-columns: 1fr;
-  }
-
   body[data-page="overview"] .overview-mini-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -782,17 +669,9 @@ body[data-page="overview"] .table-action-pill {
 }
 
 @media (max-width: 720px) {
-  body[data-page="overview"] .page-hero {
-    padding: var(--sp-3);
-  }
-
-  body[data-page="overview"] .page-hero h2 {
-    font-size: var(--fs-5);
-  }
-
   body[data-page="overview"] .metrics-grid,
   body[data-page="overview"] .country-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   body[data-page="overview"] .overview-mini-grid {
@@ -830,9 +709,5 @@ body[data-page="overview"] .table-action-pill {
   body[data-page="overview"] .overview-summary-actions,
   body[data-page="overview"] .overview-attention-actions {
     justify-content: flex-start;
-  }
-
-  body[data-page="overview"] .overview-shortcut {
-    align-items: flex-start;
   }
 }

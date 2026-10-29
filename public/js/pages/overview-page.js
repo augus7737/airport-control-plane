@@ -207,16 +207,16 @@ export function createOverviewPageRenderer({
       {
         label: "可用节点",
         value: counts.active,
-        foot: `${Math.round((counts.active / total) * 100)}% 在线`,
+        foot: `${counts.active}/${counts.total} 可用`,
         ratio: Math.max(8, Math.round((counts.active / total) * 100)),
         tone: "var(--green)",
       },
       {
-        label: "待初始化",
-        value: counts.new,
-        foot: `${counts.new} 台待处理`,
-        ratio: counts.new > 0 ? Math.max(8, Math.round((counts.new / total) * 100)) : 0,
-        tone: "var(--blue)",
+        label: "异常节点",
+        value: counts.risk,
+        foot: counts.risk > 0 ? "进入下方待处理队列" : "暂无降级或失败",
+        ratio: counts.risk > 0 ? Math.max(8, Math.round((counts.risk / total) * 100)) : 0,
+        tone: "var(--red)",
       },
       {
         label: "即将到期",
@@ -227,6 +227,27 @@ export function createOverviewPageRenderer({
       },
     ];
 
+    const costSummary = typeof getCostSummary === "function" ? getCostSummary() || {} : {};
+    const costMissingNodes = Number(costSummary.cost_missing_node_count || 0);
+    const moneyTotals = (rows) =>
+      (Array.isArray(rows) ? rows : [])
+        .map((item) => `${item.currency} ${Number(item.amount).toFixed(2)}`)
+        .join(" / ");
+    const monthlyCost = { text: moneyTotals(costSummary.totals_by_currency), muted: false };
+    if (!monthlyCost.text) monthlyCost.text = "待补";
+    monthlyCost.muted = monthlyCost.text === "待补";
+    const idleCost = { text: moneyTotals(costSummary.idle_totals_by_currency), muted: false };
+    if (!idleCost.text) idleCost.text = "待补";
+    idleCost.muted = idleCost.text === "待补";
+    // 「7 天内到期成本」口径：成本数据缺失时写「待补」，数据齐全但确无到期才写 0，
+    // 避免把「没算出来」误读成「算出来是零」。
+    const expiringCostText = moneyTotals(costSummary.expiring_7d_totals_by_currency);
+    const expiringCost = expiringCostText
+      ? { text: expiringCostText, muted: false }
+      : costMissingNodes > 0
+        ? { text: "待补", muted: true }
+        : { text: "0", muted: true };
+
     return `
       <section class="metrics-grid fade-up">
         ${metrics
@@ -235,7 +256,7 @@ export function createOverviewPageRenderer({
               <article class="panel">
                 <div class="panel-body">
                   <div class="stat-label">${item.label}</div>
-                  <div class="stat-value">${item.value}</div>
+                  <div class="stat-value${Number(item.value) === 0 ? " is-muted" : ""}">${item.value}</div>
                   <div class="stat-rail"><span style="width:${item.ratio}%;background:${item.tone};"></span></div>
                   <div class="stat-foot">${item.foot}</div>
                 </div>
@@ -245,45 +266,10 @@ export function createOverviewPageRenderer({
           .join("")}
       </section>
       <section class="metrics-grid fade-up">
-        <article class="panel"><div class="panel-body"><div class="stat-label">月成本总额</div><div class="stat-value">${escapeHtml(
-          (() => {
-            const summary = typeof getCostSummary === "function" ? getCostSummary() || {} : {};
-            const totals = Array.isArray(summary?.totals_by_currency) ? summary.totals_by_currency : [];
-            return totals.length > 0
-              ? totals.map((item) => `${item.currency} ${Number(item.amount).toFixed(2)}`).join(" / ")
-              : "待补";
-          })(),
-        )}</div><div class="stat-foot">节点月成本实时折算，不做自动汇率换算。</div></div></article>
-        <article class="panel"><div class="panel-body"><div class="stat-label">闲置成本</div><div class="stat-value">${escapeHtml(
-          (() => {
-            const summary = typeof getCostSummary === "function" ? getCostSummary() || {} : {};
-            const totals = Array.isArray(summary?.idle_totals_by_currency)
-              ? summary.idle_totals_by_currency
-              : [];
-            return totals.length > 0
-              ? totals.map((item) => `${item.currency} ${Number(item.amount).toFixed(2)}`).join(" / ")
-              : "待补";
-          })(),
-        )}</div><div class="stat-foot">当前不在任何活跃发布里的节点成本。</div></div></article>
-        <article class="panel"><div class="panel-body"><div class="stat-label">7 天内到期成本</div><div class="stat-value">${escapeHtml(
-          (() => {
-            const summary = typeof getCostSummary === "function" ? getCostSummary() || {} : {};
-            const totals = Array.isArray(summary?.expiring_7d_totals_by_currency)
-              ? summary.expiring_7d_totals_by_currency
-              : [];
-            return totals.length > 0
-              ? totals.map((item) => `${item.currency} ${Number(item.amount).toFixed(2)}`).join(" / ")
-              : "0";
-          })(),
-        )}</div><div class="stat-foot">适合提前续费或替换，避免线路中断。</div></div></article>
-        <article class="panel"><div class="panel-body"><div class="stat-label">成本信息缺失</div><div class="stat-value">${escapeHtml(
-          String(
-            (() => {
-              const summary = typeof getCostSummary === "function" ? getCostSummary() || {} : {};
-              return Number(summary?.cost_missing_node_count || 0);
-            })(),
-          ),
-        )}</div><div class="stat-foot">缺金额、缺周期或缺超额单价的节点数量。</div></div></article>
+        <article class="panel"><div class="panel-body"><div class="stat-label">月成本总额</div><div class="stat-value${monthlyCost.muted ? " is-muted" : ""}">${escapeHtml(monthlyCost.text)}</div><div class="stat-foot">节点月成本实时折算，不做自动汇率换算。</div></div></article>
+        <article class="panel"><div class="panel-body"><div class="stat-label">闲置成本</div><div class="stat-value${idleCost.muted ? " is-muted" : ""}">${escapeHtml(idleCost.text)}</div><div class="stat-foot">当前不在任何活跃发布里的节点成本。</div></div></article>
+        <article class="panel"><div class="panel-body"><div class="stat-label">7 天内到期成本</div><div class="stat-value${expiringCost.muted ? " is-muted" : ""}">${escapeHtml(expiringCost.text)}</div><div class="stat-foot">适合提前续费或替换，避免线路中断。</div></div></article>
+        <article class="panel"><div class="panel-body"><div class="stat-label">成本信息缺失</div><div class="stat-value${costMissingNodes === 0 ? " is-muted" : ""}">${String(costMissingNodes)}</div><div class="stat-foot">缺金额、缺周期或缺超额单价的节点数量。</div></div></article>
       </section>
     `;
   }
@@ -322,9 +308,9 @@ export function createOverviewPageRenderer({
       const healthScore = Number(node.health_score);
 
       if (status === "failed") {
-        upsert(node, 100, "red", "初始化失败", "初始化或接管流程失败，建议先进入终端排查。");
+        upsert(node, 100, "red", "初始化失败", "初始化或接管流程失败，建议先打开 Web Shell 排查。");
       } else if (status === "degraded") {
-        upsert(node, 90, "red", "状态退化", "最近探测或链路表现异常，建议先检查节点连通性。");
+        upsert(node, 90, "red", "降级", "最近探测或链路表现异常，建议先检查节点连通性。");
       } else if (status === "new") {
         upsert(node, 70, "blue", "待初始化", "节点已经登记，但基础模板和初始化任务还没收口。");
       }
@@ -373,7 +359,7 @@ export function createOverviewPageRenderer({
       {
         label: "注册令牌",
         value: `${activeTokens.length} 条`,
-        note: primaryToken ? `主令牌 ${maskTokenValue(primaryToken.token)}` : "前往令牌页创建",
+        note: primaryToken ? `主令牌 ${maskTokenValue(primaryToken.token)}` : "未配置",
         tone: activeTokens.length > 0 ? "blue" : "yellow",
       },
       {
@@ -389,18 +375,6 @@ export function createOverviewPageRenderer({
         tone: relayCountries > 0 ? "yellow" : "green",
       },
     ];
-    const recentEvents = sortedNodes
-      .slice(0, 3)
-      .map(
-        (node) => `
-          <div class="event">
-            <strong>${getNodeDisplayName(node)}</strong>
-            <p>${statusText(node.status)} · ${node.labels?.provider || "未标记"} / ${formatRegionMeta(node.labels?.region)}</p>
-            <p class="tiny">${formatRelativeTime(node.last_seen_at || node.registered_at)}</p>
-          </div>
-        `,
-      )
-      .join("");
     const showBootstrapAlert = sshKey.status !== "ready";
 
     return `
@@ -409,9 +383,9 @@ export function createOverviewPageRenderer({
           <div class="panel-title">
             <div>
               <h3>控制摘要</h3>
-              <p>把接管能力、最近变更和国家覆盖收在同一列。</p>
+              <p>接管能力、自动巡检与国家覆盖一览。</p>
             </div>
-            <a class="table-action-pill" href="/nodes.html">进入台账</a>
+            <a class="table-action-pill" href="/nodes.html">进入节点清单</a>
           </div>
           <div class="overview-mini-grid">
             ${summaryItems
@@ -434,7 +408,7 @@ export function createOverviewPageRenderer({
                     <strong>平台 SSH 还没完全就绪</strong>
                     <p>先补齐平台密钥和令牌，后续自动注册节点才能继续完成真实接管。</p>
                   </div>
-                  <a class="table-action-primary" href="/tokens.html">去令牌页</a>
+                  <a class="table-action-primary" href="/tokens.html">去注册令牌</a>
                 </div>
               `
               : ""
@@ -442,7 +416,6 @@ export function createOverviewPageRenderer({
           <div class="overview-summary-section overview-probe-section">
             <div class="overview-summary-section-head">
               <strong>自动巡检</strong>
-              <span>${escapeHtml(probeScheduler.badge)}</span>
             </div>
             <article class="overview-probe-card tone-${probeScheduler.cardTone}">
               <div class="overview-probe-topline">
@@ -452,7 +425,6 @@ export function createOverviewPageRenderer({
                 </div>
                 <div class="overview-probe-badges">
                   <span class="overview-probe-badge tone-${probeScheduler.badgeTone}">${escapeHtml(probeScheduler.badge)}</span>
-                  <span class="overview-probe-badge tone-${probeScheduler.runningTone}">${escapeHtml(probeScheduler.runningLabel)}</span>
                   ${probeScheduler.failedCount > 0 ? '<a class="table-action-pill" href="/tasks.html">去任务中心</a>' : ""}
                 </div>
               </div>
@@ -484,13 +456,6 @@ export function createOverviewPageRenderer({
                   : ""
               }
             </article>
-          </div>
-          <div class="overview-summary-section">
-            <div class="overview-summary-section-head">
-              <strong>最近活跃节点</strong>
-              <span>${sortedNodes.length > 0 ? `最近 ${Math.min(sortedNodes.length, 3)} 台` : "暂无记录"}</span>
-            </div>
-            <div class="event-list">${recentEvents || '<div class="empty">还没有节点活跃记录。</div>'}</div>
           </div>
           <div class="overview-summary-section">
             <div class="overview-summary-section-head">
@@ -552,7 +517,7 @@ export function createOverviewPageRenderer({
                             .join("")}
                         </div>
                         <div class="table-actions overview-attention-actions">
-                          <a class="table-action-primary" href="${nodeShellHref(node.id)}">终端</a>
+                          <a class="table-action-primary" href="${nodeShellHref(node.id)}">Web Shell</a>
                           <a class="table-action-inline" href="${nodeDetailHref(node.id)}">查看详情</a>
                         </div>
                       </div>
@@ -588,11 +553,11 @@ export function createOverviewPageRenderer({
           <div class="panel-title">
             <div>
               <h3>节点预览</h3>
-              <p>首页只保留最近活跃节点的紧凑视图，完整资产台账放在节点清单页。</p>
+              <p>最近节点的紧凑预览；完整清单与筛选在节点清单页。</p>
             </div>
             <div class="overview-panel-actions">
               <div class="provider-pill">最近 ${recentPreview.length} 台</div>
-              <a class="table-action-pill" href="/nodes.html">查看全部</a>
+              <a class="table-action-pill" href="/nodes.html">去节点清单</a>
             </div>
           </div>
           ${previewTable}

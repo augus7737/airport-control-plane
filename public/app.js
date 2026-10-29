@@ -182,8 +182,9 @@ const authFetch = (input, init = {}) => fetchWithAuth(input, init, { windowRef: 
 const pageMeta = {
   overview: {
     title: "总览",
-    subtitle: "先看控制面当前状态，再看节点进入平台后的主链路。",
+    subtitle: "先看控制面健康与异常队列，再进节点清单处理具体机器。",
     actions: [
+      { label: "刷新", kind: "default", id: "page-refresh" },
       { label: "手动录入节点", kind: "default", id: "open-manual-modal" },
       { label: "纳管新节点", kind: "primary", id: "open-enroll-modal" },
     ],
@@ -899,6 +900,7 @@ const { setupNodeDeleteActions, setupNodeDetailActions } = createNodeDetailActio
 pageRenderRuntime = createPageRenderRuntime({
   appState,
   documentRef: document,
+  fetchImpl: authFetch,
   hydrateRuntimeStore,
   page,
   pageMeta,
@@ -1006,10 +1008,25 @@ function setupMobileNavigation() {
   }
 
   toggle.dataset.bound = "true";
-  toggle.addEventListener("click", () => {
-    const open = sidebar.classList.toggle("mobile-nav-open");
+  const setOpen = (open) => {
+    sidebar.classList.toggle("mobile-nav-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "收起" : "菜单";
+  };
+  toggle.addEventListener("click", () => {
+    setOpen(!sidebar.classList.contains("mobile-nav-open"));
+  });
+  // 抽屉键盘/外点关闭（对齐主题菜单的可达性基线）
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && sidebar.classList.contains("mobile-nav-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (sidebar.classList.contains("mobile-nav-open") && !sidebar.contains(event.target)) {
+      setOpen(false);
+    }
   });
 }
 

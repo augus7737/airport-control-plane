@@ -96,7 +96,8 @@ export function createProvisioningModalsModule(dependencies) {
   }
 
   function shouldShowProvisioningChips(targetPage = page) {
-    return ["overview", "nodes", "tokens"].includes(targetPage);
+    // 总览页不挂：页内「控制摘要」已有同实体更详的版本，顶栏再放一遍是双口径重复
+    return ["nodes", "tokens"].includes(targetPage);
   }
 
   function enrollModalTemplate() {
