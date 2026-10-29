@@ -240,6 +240,11 @@ function buildSubscriptionContent(targets, nodeId = null) {
     .join("\n");
 }
 
+function buildBase64SubscriptionContent(targets, nodeId = null) {
+  const content = buildSubscriptionContent(targets, nodeId);
+  return Buffer.from(content ? `${content}\n` : "", "utf8").toString("base64");
+}
+
 function yamlScalar(value) {
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
@@ -431,7 +436,9 @@ function buildClashSubscriptionContent(targets, nodeId = null) {
 function resolveSubscriptionFormat(explicitFormat, userAgent = "") {
   const requested = normalizeString(explicitFormat)?.toLowerCase();
   if (["clash", "mihomo", "yaml", "yml"].includes(requested)) return "clash";
+  if (["v2ray", "v2rayn", "v2rayng", "base64", "b64"].includes(requested)) return "base64";
   if (["links", "raw", "uri"].includes(requested)) return "links";
+  if (/v2ray|v2rayn|v2rayng/i.test(String(userAgent || ""))) return "base64";
   return /clash|mihomo|clash-verge|clashx|stash/i.test(String(userAgent || ""))
     ? "clash"
     : "links";
@@ -496,7 +503,9 @@ export function createSharesDomain(dependencies = {}) {
       return null;
     }
 
-    return new URL(`/sub/${encodeURIComponent(token)}`, `${baseUrl}/`).toString();
+    const url = new URL(`/sub/${encodeURIComponent(token)}`, `${baseUrl}/`);
+    if (options.format) url.searchParams.set("format", options.format);
+    return url.toString();
   }
 
   function buildNodeSubscriptionUrl(token, nodeId, options = {}) {
@@ -507,6 +516,7 @@ export function createSharesDomain(dependencies = {}) {
 
     const url = new URL(`/sub/${encodeURIComponent(token)}`, `${baseUrl}/`);
     url.searchParams.set("node_id", nodeId);
+    if (options.format) url.searchParams.set("format", options.format);
     return url.toString();
   }
 
@@ -982,6 +992,16 @@ export function createSharesDomain(dependencies = {}) {
       requestOrigin,
     });
     const aggregateQrSvg = includeQr ? await buildQrSvg(aggregateSubscriptionUrl) : null;
+    const aggregateClashSubscriptionUrl = buildAggregateSubscriptionUrl(accessUser?.share_token, {
+      requestOrigin,
+      format: "clash",
+    });
+    const aggregateV2raySubscriptionUrl = buildAggregateSubscriptionUrl(accessUser?.share_token, {
+      requestOrigin,
+      format: "v2ray",
+    });
+    const aggregateClashQrSvg = includeQr ? await buildQrSvg(aggregateClashSubscriptionUrl) : null;
+    const aggregateV2rayQrSvg = includeQr ? await buildQrSvg(aggregateV2raySubscriptionUrl) : null;
 
     const targets = await Promise.all(
       effective.targets.map(async (target) => {
@@ -989,6 +1009,16 @@ export function createSharesDomain(dependencies = {}) {
           requestOrigin,
         });
         const subscriptionQrSvg = includeQr ? await buildQrSvg(nodeSubscriptionUrl) : null;
+        const clashSubscriptionUrl = buildNodeSubscriptionUrl(accessUser?.share_token, target.node_id, {
+          requestOrigin,
+          format: "clash",
+        });
+        const v2raySubscriptionUrl = buildNodeSubscriptionUrl(accessUser?.share_token, target.node_id, {
+          requestOrigin,
+          format: "v2ray",
+        });
+        const clashSubscriptionQrSvg = includeQr ? await buildQrSvg(clashSubscriptionUrl) : null;
+        const v2raySubscriptionQrSvg = includeQr ? await buildQrSvg(v2raySubscriptionUrl) : null;
         const shareUrl =
           target.protocol === "vmess"
             ? buildVmessShareUrl(target)
@@ -1013,6 +1043,10 @@ export function createSharesDomain(dependencies = {}) {
           route_label: target.route_label,
           subscription_url: nodeSubscriptionUrl,
           subscription_qr_svg: subscriptionQrSvg,
+          clash_subscription_url: clashSubscriptionUrl,
+          clash_subscription_qr_svg: clashSubscriptionQrSvg,
+          v2ray_subscription_url: v2raySubscriptionUrl,
+          v2ray_subscription_qr_svg: v2raySubscriptionQrSvg,
           share_url: shareUrl,
           share_qr_svg: shareQrSvg,
           latest_release_id: target.latest_release_id,
@@ -1026,6 +1060,10 @@ export function createSharesDomain(dependencies = {}) {
       aggregate: {
         subscription_url: aggregateSubscriptionUrl,
         subscription_qr_svg: aggregateQrSvg,
+        clash_subscription_url: aggregateClashSubscriptionUrl,
+        clash_subscription_qr_svg: aggregateClashQrSvg,
+        v2ray_subscription_url: aggregateV2raySubscriptionUrl,
+        v2ray_subscription_qr_svg: aggregateV2rayQrSvg,
         target_count: targets.length,
       },
       targets,
@@ -1039,6 +1077,7 @@ export function createSharesDomain(dependencies = {}) {
     buildNodeSubscriptionUrl,
     buildQrSvg,
     buildClashSubscriptionContent,
+    buildBase64SubscriptionContent,
     buildSubscriptionContent,
     buildVlessShareUrl,
     buildVmessShareUrl,

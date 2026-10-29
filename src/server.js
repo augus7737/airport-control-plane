@@ -1235,6 +1235,7 @@ const {
 
 const {
   buildAccessUserShareResponse,
+  buildBase64SubscriptionContent,
   buildClashSubscriptionContent,
   buildSubscriptionContent,
   resolveRequestOrigin,
@@ -3685,7 +3686,9 @@ const server = createServer(createSafeRequestHandler(async (request, reply) => {
     const body =
       format === "clash"
         ? buildClashSubscriptionContent(shareResponse.targets, requestedNodeId)
-        : buildSubscriptionContent(shareResponse.targets, requestedNodeId);
+        : format === "base64"
+          ? buildBase64SubscriptionContent(shareResponse.targets, requestedNodeId)
+          : buildSubscriptionContent(shareResponse.targets, requestedNodeId);
     const contentType = format === "clash" ? "text/yaml" : "text/plain";
     if (request.method === "HEAD") {
       reply.writeHead(200, {

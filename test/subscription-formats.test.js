@@ -16,7 +16,16 @@ test("Clash and Mihomo user agents receive YAML while generic clients keep URI l
   assert.equal(domain.resolveSubscriptionFormat(null, "mihomo/1.18"), "clash");
   assert.equal(domain.resolveSubscriptionFormat(null, "curl/8"), "links");
   assert.equal(domain.resolveSubscriptionFormat("clash", "curl/8"), "clash");
+  assert.equal(domain.resolveSubscriptionFormat("v2ray", "curl/8"), "base64");
+  assert.equal(domain.resolveSubscriptionFormat(null, "v2rayNG/1.9"), "base64");
   assert.equal(domain.resolveSubscriptionFormat("links", "Clash.Meta/1.19"), "links");
+});
+
+test("V2Ray subscription is a base64 encoded URI list", () => {
+  const encoded = domain.buildBase64SubscriptionContent([target]);
+  const decoded = Buffer.from(encoded, "base64").toString("utf8");
+
+  assert.equal(decoded, `${target.share_url}\n`);
 });
 
 test("Clash subscription is a YAML mapping with a usable VLESS proxy", () => {

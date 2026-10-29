@@ -549,14 +549,24 @@ export function createAccessUsersPageModule(dependencies) {
 
         <div class="share-link-grid">
           ${renderShareLinkBlock({
-            title: modeMeta.subscriptionTitle,
-            description: modeMeta.subscriptionDescription,
-            value: target.subscription_url,
-            qrSvg: target.subscription_qr_svg,
-            copyKind: "target_subscription",
+            title: `${modeMeta.badgeLabel} Clash / Mihomo 订阅`,
+            description: "返回标准 YAML 配置，适用于 Mihomo、Clash Verge 等支持 VLESS 的客户端。",
+            value: target.clash_subscription_url,
+            qrSvg: target.clash_subscription_qr_svg,
+            copyKind: "target_clash_subscription",
             tone: modeMeta.key,
             targetIndex: index,
-            emptyText: "当前暂无单节点订阅链接。",
+            emptyText: "当前暂无 Clash / Mihomo 订阅链接。",
+          })}
+          ${renderShareLinkBlock({
+            title: `${modeMeta.badgeLabel} V2Ray 订阅`,
+            description: "返回 Base64 编码链接列表，适用于 v2rayN、v2rayNG 等客户端。",
+            value: target.v2ray_subscription_url,
+            qrSvg: target.v2ray_subscription_qr_svg,
+            copyKind: "target_v2ray_subscription",
+            tone: modeMeta.key,
+            targetIndex: index,
+            emptyText: "当前暂无 V2Ray 订阅链接。",
           })}
           ${renderShareLinkBlock({
             title: modeMeta.shareTitle,
@@ -708,15 +718,26 @@ export function createAccessUsersPageModule(dependencies) {
                       </div>
                     </section>
 
-                    ${renderShareLinkBlock({
-                      title: "聚合订阅链接",
-                      description: `当前共 ${aggregateTargetCount} 个生效节点，其中中转 ${relayTargets.length} 条、直连 ${directTargets.length} 条；聚合订阅会一次返回全部可用线路。`,
-                      value: shareData.aggregate?.subscription_url,
-                      qrSvg: shareData.aggregate?.subscription_qr_svg,
-                      copyKind: "aggregate_subscription",
-                      tone: "aggregate",
-                      emptyText: "当前暂无聚合订阅链接。",
-                    })}
+                    <div class="share-link-grid">
+                      ${renderShareLinkBlock({
+                        title: "Clash / Mihomo 聚合订阅",
+                        description: `标准 YAML 配置，包含当前 ${aggregateTargetCount} 个生效节点；适用于支持 VLESS 的 Mihomo 内核客户端。`,
+                        value: shareData.aggregate?.clash_subscription_url,
+                        qrSvg: shareData.aggregate?.clash_subscription_qr_svg,
+                        copyKind: "aggregate_clash_subscription",
+                        tone: "aggregate",
+                        emptyText: "当前暂无 Clash / Mihomo 聚合订阅。",
+                      })}
+                      ${renderShareLinkBlock({
+                        title: "V2Ray 聚合订阅",
+                        description: `Base64 编码链接列表，包含当前 ${aggregateTargetCount} 个生效节点；适用于 v2rayN、v2rayNG。`,
+                        value: shareData.aggregate?.v2ray_subscription_url,
+                        qrSvg: shareData.aggregate?.v2ray_subscription_qr_svg,
+                        copyKind: "aggregate_v2ray_subscription",
+                        tone: "aggregate",
+                        emptyText: "当前暂无 V2Ray 聚合订阅。",
+                      })}
+                    </div>
                   </div>
 
                   ${
@@ -781,8 +802,12 @@ export function createAccessUsersPageModule(dependencies) {
       return "";
     }
 
-    if (kind === "aggregate_subscription") {
-      return String(shareData.aggregate?.subscription_url || "");
+    if (kind === "aggregate_clash_subscription") {
+      return String(shareData.aggregate?.clash_subscription_url || "");
+    }
+
+    if (kind === "aggregate_v2ray_subscription") {
+      return String(shareData.aggregate?.v2ray_subscription_url || "");
     }
 
     const target = Array.isArray(shareData.targets) ? shareData.targets[targetIndex] : null;
@@ -790,8 +815,12 @@ export function createAccessUsersPageModule(dependencies) {
       return "";
     }
 
-    if (kind === "target_subscription") {
-      return String(target.subscription_url || "");
+    if (kind === "target_clash_subscription") {
+      return String(target.clash_subscription_url || "");
+    }
+
+    if (kind === "target_v2ray_subscription") {
+      return String(target.v2ray_subscription_url || "");
     }
 
     if (kind === "target_share") {
@@ -807,8 +836,12 @@ export function createAccessUsersPageModule(dependencies) {
       return "";
     }
 
-    if (kind === "aggregate_subscription") {
-      return String(shareData.aggregate?.subscription_qr_svg || "");
+    if (kind === "aggregate_clash_subscription") {
+      return String(shareData.aggregate?.clash_subscription_qr_svg || "");
+    }
+
+    if (kind === "aggregate_v2ray_subscription") {
+      return String(shareData.aggregate?.v2ray_subscription_qr_svg || "");
     }
 
     const target = Array.isArray(shareData.targets) ? shareData.targets[targetIndex] : null;
@@ -816,8 +849,12 @@ export function createAccessUsersPageModule(dependencies) {
       return "";
     }
 
-    if (kind === "target_subscription") {
-      return String(target.subscription_qr_svg || "");
+    if (kind === "target_clash_subscription") {
+      return String(target.clash_subscription_qr_svg || "");
+    }
+
+    if (kind === "target_v2ray_subscription") {
+      return String(target.v2ray_subscription_qr_svg || "");
     }
 
     if (kind === "target_share") {
@@ -832,15 +869,23 @@ export function createAccessUsersPageModule(dependencies) {
     const shareData = getVisibleShareData(selectedUser);
     const userName = toSafeFileName(selectedUser?.name || selectedUser?.id || "access-user");
 
-    if (kind === "aggregate_subscription") {
-      return `${userName}-aggregate-subscription.svg`;
+    if (kind === "aggregate_clash_subscription") {
+      return `${userName}-clash-subscription.svg`;
+    }
+
+    if (kind === "aggregate_v2ray_subscription") {
+      return `${userName}-v2ray-subscription.svg`;
     }
 
     const target = Array.isArray(shareData?.targets) ? shareData.targets[targetIndex] : null;
     const nodeName = toSafeFileName(target?.node_name || target?.node_id || `target-${targetIndex + 1}`);
 
-    if (kind === "target_subscription") {
-      return `${userName}-${nodeName}-subscription.svg`;
+    if (kind === "target_clash_subscription") {
+      return `${userName}-${nodeName}-clash-subscription.svg`;
+    }
+
+    if (kind === "target_v2ray_subscription") {
+      return `${userName}-${nodeName}-v2ray-subscription.svg`;
     }
 
     return `${userName}-${nodeName}-share.svg`;
