@@ -683,6 +683,15 @@ export function validateProxyProfileCreate(payload) {
   }
 
   if (
+    protocol === "vless" &&
+    security === "none" &&
+    typeof payload.flow === "string" &&
+    payload.flow.trim()
+  ) {
+    errors.push("vless flow requires tls or reality security");
+  }
+
+  if (
     payload.transport !== undefined &&
     payload.transport !== null &&
     !["tcp", "udp", "ws", "grpc", "http", "httpupgrade"].includes(

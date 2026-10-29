@@ -93,6 +93,29 @@ test("validators accept Hysteria2 credentials and profiles", () => {
   );
 });
 
+test("VLESS rejects Vision flow when transport security is disabled", () => {
+  assert.match(
+    validateProxyProfileCreate({
+      name: "plain VLESS",
+      protocol: "vless",
+      transport: "tcp",
+      security: "none",
+      flow: "xtls-rprx-vision",
+    }).join("\n"),
+    /flow requires tls or reality/,
+  );
+  assert.deepEqual(
+    validateProxyProfileCreate({
+      name: "plain VLESS",
+      protocol: "vless",
+      transport: "tcp",
+      security: "none",
+      flow: null,
+    }),
+    [],
+  );
+});
+
 test("Hysteria2 share builder emits hysteria2 URI", () => {
   const shares = createSharesDomain();
   const value = shares.buildHysteria2ShareUrl({
