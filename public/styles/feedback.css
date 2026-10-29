@@ -117,6 +117,22 @@
   }
 }
 
+/* 值变化高亮（驾驶舱会审 BM3）：只走 color 通道——transform 会推挤布局，
+   数字跳动时行宽抖动比动画本身更刺眼。补丁命中时由 JS 加 .fb-changed，
+   animationend 移除以便下次重触发。 */
+@keyframes fbChangedFlash {
+  from {
+    background: var(--accent-soft);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.fb-changed {
+  animation: fbChangedFlash 600ms var(--ease-out);
+}
+
 /* ============================================================
    5. Toast：右上滑入（spring）/ 滑出（ease-in），四语义色（§5.6）
    ============================================================ */

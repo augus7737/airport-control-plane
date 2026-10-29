@@ -143,11 +143,17 @@ export function createShellTemplateModule(dependencies) {
       .join("");
     const showBootstrapHero = shouldShowBootstrapHero();
     const showProvisioningChips = shouldShowProvisioningChips();
-    const topbarLeftChips = [
-      '<div class="chip"><span>环境</span><strong>本地控制面</strong></div>',
-      '<div class="chip"><span>控制面</span><strong id="service-state">在线</strong></div>',
-      '<div class="chip"><span>更新于</span><strong id="data-updated-at">—</strong></div>',
-    ];
+    // 驾驶舱页（总览）顶栏不挂任何状态芯片（BI2/BV12）：状态带是唯一真相源，
+    // 同屏两套「在线」证据打架时驾驶舱可信度直接崩。#service-state/#data-updated-at
+    // 两个 id 由 strip 槽位承接，探活/盖章逻辑零改动复用。
+    const topbarLeftChips =
+      activeKey === "overview"
+        ? []
+        : [
+            '<div class="chip"><span>环境</span><strong>本地控制面</strong></div>',
+            '<div class="chip"><span>控制面</span><strong id="service-state">在线</strong></div>',
+            '<div class="chip"><span>更新于</span><strong id="data-updated-at">—</strong></div>',
+          ];
 
     if (showProvisioningChips) {
       topbarLeftChips.push(
@@ -158,9 +164,11 @@ export function createShellTemplateModule(dependencies) {
       );
     }
 
-    topbarLeftChips.push(
-      `<div class="chip"><span>SSH 密钥</span><strong id="current-platform-ssh">${escapeHtml(platformSshStatusLabel())}</strong></div>`,
-    );
+    if (activeKey !== "overview") {
+      topbarLeftChips.push(
+        `<div class="chip"><span>SSH 密钥</span><strong id="current-platform-ssh">${escapeHtml(platformSshStatusLabel())}</strong></div>`,
+      );
+    }
 
     return `
     <div class="app">

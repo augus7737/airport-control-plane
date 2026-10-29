@@ -430,10 +430,11 @@ export function formatProbeStageCompact(probe) {
   return "TCP 已通";
 }
 
-const PROBE_LAYERS = [
+// 三层红绿灯的层名/状态词表——驾驶舱 A 区与服务端 FAILED_LAYER_TEXT 同源，不得另造。
+export const PROBE_LAYERS = [
   { key: "management", label: "管理链路" },
   { key: "business", label: "业务入口" },
-  { key: "relay_upstream", label: "入口上游" },
+  { key: "relay_upstream", label: "relay 上游" },
 ];
 
 const PROBE_LAYER_STATES = {
@@ -443,7 +444,7 @@ const PROBE_LAYER_STATES = {
   unknown: "未取证",
 };
 
-function probeLayerStateLabel(state) {
+export function probeLayerStateLabel(state) {
   return PROBE_LAYER_STATES[String(state || "").toLowerCase()] || "未取证";
 }
 

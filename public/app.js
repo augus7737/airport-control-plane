@@ -148,6 +148,7 @@ import { createShellTemplateModule } from "./js/layout/shell-template.js";
 import { createNodeAssetModalsModule } from "./js/modals/node-asset-modals.js";
 import { createProvisioningModalsModule } from "./js/modals/provisioning-modals.js";
 import { createOverviewPageRenderer } from "./js/pages/overview-page.js";
+import { createOverviewCockpitEngine } from "./js/pages/overview-cockpit-engine.js";
 import { createAccessUsersPageModule } from "./js/pages/access-users-page.js";
 import { createNodeCellHelpersModule } from "./js/pages/node-cell-helpers.js";
 import { createNodeDetailPageRenderer } from "./js/pages/node-detail-page.js";
@@ -664,7 +665,7 @@ const { renderReleasesPage, setupReleasesPage } = createReleasesPageModule({
   updateNodeGroup,
   windowRef: window,
 });
-const { renderOverview } = createOverviewPageRenderer({
+const overviewRenderer = createOverviewPageRenderer({
   daysUntil,
   escapeHtml,
   formatNodeConfiguration,
@@ -676,6 +677,8 @@ const { renderOverview } = createOverviewPageRenderer({
   getProbeSchedulerState,
   getPlatformSshKeyState,
   getCostSummary: () => appState.costs.summary,
+  getPlatformBaseUrl,
+  getTasks: () => appState.tasks,
   getTokens: () => appState.tokens,
   maskTokenValue,
   nodeDetailHref,
@@ -684,6 +687,15 @@ const { renderOverview } = createOverviewPageRenderer({
   platformSshStatusLabel,
   renderCountryDistribution,
   statusText,
+  windowRef: window,
+});
+overviewRenderer.setNodesProvider(() => appState.nodes);
+const cockpitEngine = createOverviewCockpitEngine({
+  documentRef: document,
+  windowRef: window,
+  slotsProvider: () => overviewRenderer.renderCockpitSlots(),
+  eventsHealthSink: (ok) => overviewRenderer.setCockpitEventsHealth(ok),
+  beforeManualRefresh: () => overviewRenderer.resetCockpitFreeze(),
 });
 let nodeShellRuntime = null;
 const {
@@ -911,7 +923,7 @@ pageRenderRuntime = createPageRenderRuntime({
   renderNodeDetail,
   renderNodeShellPage,
   renderNodesPage,
-  renderOverview,
+  renderOverview: overviewRenderer.renderOverview,
   renderProvidersPage,
   renderProxyProfilesPage,
   renderReleasesPage,
@@ -922,6 +934,8 @@ pageRenderRuntime = createPageRenderRuntime({
   renderTasksPage,
   renderTerminalPage,
   renderTokensPage,
+  refreshOverview:
+    page === "overview" ? (button) => cockpitEngine.manualRefresh(button) : null,
   setupAccessUsersPage,
   setupAssetModal,
   setupManualModal,
@@ -1046,6 +1060,9 @@ async function startApp() {
     syncOperatorSessionChrome(session);
     setupLogoutAction();
     setupMobileNavigation();
+    if (page === "overview") {
+      cockpitEngine.start();
+    }
   } catch (error) {
     if (error?.status === 401 || error?.code === "UNAUTHORIZED") {
       return;

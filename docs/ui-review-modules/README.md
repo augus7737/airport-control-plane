@@ -9,7 +9,7 @@
 | 0a | 运维终端 | /terminal.html | ✅ 已修（5936535） |
 | 0b | 节点终端 | /shell.html | ✅ 已修（040c7f9，三方会审） |
 | 0c | 全局基线 | base/tokens/顶栏毛玻璃 | ✅ 前轮已修（8016016 等） |
-| 1 | 总览 | /overview.html | 🔬 会审中 |
+| 1 | 总览 | /overview.html | 🚧 二轮「驾驶舱」会审实施完成，待用户验收（一轮 7a15122） |
 | 2 | 节点列表 | /nodes.html | ⏳ |
 | 3 | 节点详情 | /node.html?id=… | ⏳ |
 | 4 | 线路路由 | /routes.html | ⏳ |

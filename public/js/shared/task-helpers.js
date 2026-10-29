@@ -68,6 +68,25 @@ export function getTaskSummary(task) {
   return "等待平台调度执行。";
 }
 
+// 任务类型中文词表（会审 BI6：驾驶舱/任务中心/节点详情三处共用一份，
+// 英文蛇形串不得漏进界面；未知类型原样显示，不静默不硬翻）。
+export const TASK_TYPE_LABELS = {
+  init_alpine: "初始化",
+  probe_node: "巡检",
+  apply_system_template: "应用系统模板",
+  apply_system_users: "应用节点账号",
+  publish_proxy_config: "发布协议模板",
+  full_stack: "整机部署",
+  restart_service: "重启服务",
+  panel_enroll: "同步到面板",
+  node_diagnostic: "节点诊断",
+};
+
+export function taskTypeLabel(task) {
+  const value = String(task?.type || "").toLowerCase();
+  return TASK_TYPE_LABELS[value] || value || "任务";
+}
+
 const TASK_STATUS_LABELS = {
   new: "待执行",
   queued: "排队中",

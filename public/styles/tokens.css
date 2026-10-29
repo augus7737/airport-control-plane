@@ -53,6 +53,14 @@
   --danger-text: #ff453a;
   --info-text: #6cb8ff;
 
+  /* 驾驶舱状态灯/分段条（总览会审 BV3/BV5）：图形信号按 WCAG 1.4.11 非文本 ≥3:1 单独取值，
+     不复用文本色——同一颜色在深浅两套下图形对比差异很大。 */
+  --status-dot-ok: #30d158;
+  --status-dot-warn: #ff9f0a;
+  --status-dot-fail: #ff453a;
+  --status-dot-na: #98989d;
+  --status-dot-ring: #8e8e93;
+
   /* 终端/代码：恒为深色岛 */
   --terminal-bg: #000000;
   --terminal-text: #f2f2f7;
@@ -170,6 +178,14 @@
   --warning-text: #b25a00;
   --danger-text: #d70015;
   --info-text: #0040dd;
+
+  /* 浅色主题下 --green/--yellow 作图形信号只有 2.0-2.2:1（会审 BV3 实测），
+     状态灯借语义文字色（4.4-5.4:1）；na/空心环统一 systemGray（3.3:1）。 */
+  --status-dot-ok: #248a3d;
+  --status-dot-warn: #b25a00;
+  --status-dot-fail: #d70015;
+  --status-dot-na: #8e8e93;
+  --status-dot-ring: #8e8e93;
 
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.16);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);

@@ -1,5 +1,6 @@
 import { createTasksPageActions } from "./tasks-page-actions.js";
 import { bindTasksPageEvents } from "./tasks-page-bindings.js";
+import { taskTypeLabel } from "../shared/task-helpers.js";
 
 const TASK_URGENCY = {
   failed: 0,
@@ -104,16 +105,6 @@ export function createTasksPageModule(dependencies) {
     return task?.type === "init_alpine" || task?.type === "probe_node";
   }
 
-  function taskTypeLabel(task) {
-    if (task?.type === "init_alpine") {
-      return "初始化";
-    }
-    if (task?.type === "probe_node") {
-      return "探测";
-    }
-    return task?.type || "任务";
-  }
-
   function filterTasks(tasks) {
     const query = String(appState.taskCenter.query || "").trim().toLowerCase();
     const statusFilter = String(appState.taskCenter.status || "all").toLowerCase();
@@ -129,6 +120,7 @@ export function createTasksPageModule(dependencies) {
           task.id,
           getTaskDisplayTitle(task),
           getTaskSummary(task),
+          taskTypeLabel(task),
           node ? getNodeDisplayName(node) : task.node_id || "",
           task.trigger || "",
         ]
@@ -761,7 +753,7 @@ export function createTasksPageModule(dependencies) {
               <select id="task-type">
                 <option value="all"${appState.taskCenter.type === "all" ? " selected" : ""}>全部</option>
                 <option value="init_alpine"${appState.taskCenter.type === "init_alpine" ? " selected" : ""}>初始化</option>
-                <option value="probe_node"${appState.taskCenter.type === "probe_node" ? " selected" : ""}>探测</option>
+                <option value="probe_node"${appState.taskCenter.type === "probe_node" ? " selected" : ""}>巡检</option>
               </select>
             </div>
             <label class="tasks-actionable-toggle">

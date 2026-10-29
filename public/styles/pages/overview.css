@@ -1,10 +1,6 @@
-/* overview.css — Apple 化页面层（docs/design-apple.md）
- * 全部主题补丁块（按主题覆写的规则）已删除；组件外观（按钮/输入/徽章/面板底）交给 layout/primitives 基线。
- * 建议 lead 收编的语义 token（本页暂用 color-mix 表达）：
- *   --surface-inset      卡片内嵌弱底（现 color-mix(in srgb, var(--muted) 8%, transparent)）
- *   --surface-inset-strong 更重的内嵌弱底（现 color-mix(in srgb, var(--muted) 14%, transparent)）
- *   --tint-status-line   状态提示描边（现 color-mix(in srgb, var(--yellow) 24%, transparent)）
- */
+/* overview.css — 运维驾驶舱页层（2026-10 会审二轮：strip + 火情/任务活动 + kv 面板 + 预览表）
+ * 视觉语言：密度优先、等宽数字、红黄绿只给需行动对象；状态灯/分段条用 --status-dot-*（tokens 注释）。
+ * 补丁纪律（BM2）：槽级签名 diff；strip 心跳只 textContent；F 预览表不进轮询环。 */
 
 body[data-page="overview"] .content {
   padding: var(--sp-4);
@@ -47,66 +43,205 @@ body[data-page="overview"] .topbar {
   padding: var(--sp-2) var(--sp-3);
 }
 
-body[data-page="overview"] .topbar-left,
 body[data-page="overview"] .topbar-actions {
   gap: var(--sp-2);
-}
-
-body[data-page="overview"] .topbar .chip {
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2);
-  font-size: var(--fs-1);
-}
-
-body[data-page="overview"] .topbar .chip strong {
-  font-size: var(--fs-1);
 }
 
 body[data-page="overview"] .topbar-actions .button {
   font-size: var(--fs-1);
 }
 
-body[data-page="overview"] .metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* 驾驶舱页顶栏不再挂状态芯片（BI2/BV12）：strip 是唯一真相源，
+   一屏两套「在线」证据打架时驾驶舱可信度直接崩。 */
+body[data-page="overview"] .topbar-left {
+  display: none;
+}
+
+/* ============ 状态带 strip ============ */
+body[data-page="overview"] .cockpit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  min-height: 54px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-card);
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="overview"] .cockpit-fleet {
+  display: flex;
+  align-items: center;
   gap: var(--sp-3);
-  margin-top: 0;
+  min-width: 0;
 }
 
-body[data-page="overview"] .metrics-grid .panel-body {
-  padding: var(--sp-5);
+body[data-page="overview"] .fleet-bar {
+  display: flex;
+  gap: 3px;
 }
 
-body[data-page="overview"] .metrics-grid .stat-label {
+body[data-page="overview"] .fleet-seg {
+  width: 30px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--status-dot-na);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-apple), background var(--t-fast) var(--ease-apple);
+}
+
+body[data-page="overview"] .fleet-seg:hover {
+  transform: scaleY(1.25);
+}
+
+body[data-page="overview"] .fleet-seg.is-active { background: var(--status-dot-ok); }
+body[data-page="overview"] .fleet-seg.is-degraded { background: var(--status-dot-warn); }
+body[data-page="overview"] .fleet-seg.is-failed { background: var(--status-dot-fail); }
+
+/* new = 空心段（BV4/BV6：未定论的机器不能画成实心灰，三灰打架） */
+body[data-page="overview"] .fleet-seg.is-new {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.25px var(--status-dot-ring);
+}
+
+/* 超过 12 台或手机档（BV11）：退化为按占比切段的比例条 */
+body[data-page="overview"] .fleet-proportional {
+  display: none;
+  width: 180px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+
+body[data-page="overview"] .fleet-proportional.is-on { display: flex; }
+
+body[data-page="overview"] .fleet-proportional span {
+  display: block;
+  height: 100%;
+  transition: width var(--t-base) var(--ease-apple);
+}
+
+body[data-page="overview"] .fleet-proportional span.is-active { background: var(--status-dot-ok); }
+body[data-page="overview"] .fleet-proportional span.is-degraded { background: var(--status-dot-warn); }
+body[data-page="overview"] .fleet-proportional span.is-failed { background: var(--status-dot-fail); }
+body[data-page="overview"] .fleet-proportional span.is-new { background: var(--status-dot-ring); }
+
+body[data-page="overview"] .fleet-counts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
   font-size: var(--fs-1);
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-body[data-page="overview"] .metrics-grid .stat-value {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-5);
-}
-
-/* 0 / 待补 这类占位值不值得 22px 大字号宣示，降一级弱化（V8） */
-body[data-page="overview"] .stat-value.is-muted {
   color: var(--muted);
-  font-size: var(--fs-4);
+  white-space: nowrap;
 }
 
-body[data-page="overview"] .metrics-grid .stat-foot {
-  margin-top: var(--sp-1);
+body[data-page="overview"] .fleet-counts b {
+  font-size: var(--fs-3);
+  font-weight: 600;
+  color: var(--text);
+  font-family: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+
+body[data-page="overview"] .fleet-counts .fc-warn b { color: var(--warning-text); }
+body[data-page="overview"] .fleet-counts .fc-fail b { color: var(--danger-text); }
+/* 0 不着色（BV4 防黄墙通胀），且失败>0 是 strip 上唯一允许放大的数字（BV7） */
+body[data-page="overview"] .fleet-counts .fc-zero b { color: var(--muted); }
+body[data-page="overview"] .fleet-counts b.is-big { font-size: var(--fs-5); }
+body[data-page="overview"] .fleet-counts .fc-den { color: var(--muted); font-size: var(--fs-1); }
+
+/* ============ strip 心跳区 ============ */
+body[data-page="overview"] .cockpit-hearts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-left: auto;
   font-size: var(--fs-1);
-  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
+body[data-page="overview"] .cockpit-hearts .heart b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+body[data-page="overview"] #service-state {
+  color: var(--text);
+  font-weight: 600;
+}
+
+body[data-page="overview"] #service-state.is-offline {
+  color: var(--danger-text);
+}
+
+body[data-page="overview"] .heart-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--sp-1);
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: baseline;
+  position: relative;
+}
+
+/* 心跳 = 每拍一次性 ring（BM4）：否决 2s 常呼吸（每分钟 30 循环的永久动画零信息量）。
+   静默期完全静止；失败时点变红但不动（红不需要动画背书）。 */
+body[data-page="overview"] .heart-dot.is-ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: cockpitPing 700ms var(--ease-out) both;
+}
+
+/* 探活通道只翻 #service-state（page-render-runtime），灯用 :has 联动——
+   两个 DOM 节点不得靠 JS 双写（JS 少碰 strip 内部是补丁纪律）。 */
+body[data-page="overview"] .heart-service:has(#service-state.is-offline) .heart-dot {
+  background: var(--status-dot-fail);
+}
+
+@keyframes cockpitPing {
+  0% { transform: scale(1); opacity: 0.9; }
+  60% { transform: scale(1.8); opacity: 0.35; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+body[data-page="overview"] #data-updated-at {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* 数据 GET 失败：不动 ●（那是 healthz 通道），时间戳变灰 + title 说明——
+   时间戳本身就是失败信号（BM1）。 */
+body[data-page="overview"] #data-updated-at.is-stale {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* ============ 主网格：左火情 / 右面板 ============ */
 body[data-page="overview"] .overview-focus {
   display: grid;
-  grid-template-columns: minmax(0, 1.26fr) minmax(320px, 0.74fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
   gap: var(--sp-3);
   margin-top: var(--sp-3);
   align-items: start;
+}
+
+body[data-page="overview"] .overview-main-stack,
+body[data-page="overview"] .overview-side-stack {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
 }
 
 body[data-page="overview"] .panel-body {
@@ -128,90 +263,25 @@ body[data-page="overview"] .panel-title p {
   line-height: 1.45;
 }
 
-body[data-page="overview"] .event {
-  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
-  border-radius: var(--r-sm);
+body[data-page="overview"] .overview-table-stage {
+  margin-top: var(--sp-3);
 }
 
-body[data-page="overview"] .event strong {
-  font-size: var(--fs-1);
+body[data-page="overview"] .overview-table-stage .table-shell {
+  margin-top: var(--sp-1);
 }
 
-body[data-page="overview"] .event p {
-  font-size: var(--fs-1);
-  line-height: 1.45;
+body[data-page="overview"] .overview-table-stage .panel-body,
+body[data-page="overview"] .cockpit-kv .panel-body {
+  padding: var(--sp-5);
 }
 
-body[data-page="overview"] .overview-side-stack {
-  gap: var(--sp-2);
-}
-
-body[data-page="overview"] .overview-attention-list {
-  display: grid;
-  gap: 0;
-}
-
-body[data-page="overview"] .overview-attention-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-3);
-  align-items: start;
-  padding: var(--sp-3) 0;
-  border-top: 1px solid var(--line);
-}
-
-body[data-page="overview"] .overview-attention-item:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-body[data-page="overview"] .overview-attention-main {
-  min-width: 0;
-}
-
-body[data-page="overview"] .overview-attention-head {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-body[data-page="overview"] .overview-attention-head .node-name {
-  font-size: var(--fs-2);
-}
-
-body[data-page="overview"] .overview-attention-meta,
-body[data-page="overview"] .overview-attention-note {
-  margin: var(--sp-1) 0 0;
-  color: var(--muted);
-  font-size: var(--fs-1);
-  line-height: 1.45;
-}
-
-body[data-page="overview"] .overview-attention-foot {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  flex-wrap: wrap;
-}
-
-body[data-page="overview"] .overview-attention-tags,
-body[data-page="overview"] .overview-panel-actions,
-body[data-page="overview"] .overview-summary-actions {
+body[data-page="overview"] .overview-panel-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--sp-2);
   flex-wrap: wrap;
-}
-
-body[data-page="overview"] .overview-summary-actions {
-  margin-top: var(--sp-3);
-}
-
-body[data-page="overview"] .overview-attention-actions {
-  justify-content: flex-start;
 }
 
 body[data-page="overview"] .table-action-inline {
@@ -230,6 +300,96 @@ body[data-page="overview"] .table-action-inline:active {
   transform: scale(0.96);
 }
 
+/* ============ A 火情队列（紧凑行 ~43px） ============ */
+body[data-page="overview"] .cockpit-alert-list {
+  display: grid;
+  gap: 0;
+}
+
+body[data-page="overview"] .cockpit-alert-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 43px;
+  padding: var(--sp-1) 0;
+  border-top: 1px solid var(--line);
+}
+
+body[data-page="overview"] .cockpit-alert-row:first-child {
+  border-top: 0;
+}
+
+body[data-page="overview"] .cockpit-alert-row.is-flash {
+  background: var(--surface-hover);
+  transition: background 1s var(--ease-out);
+}
+
+body[data-page="overview"] .cockpit-alert-row.is-system {
+  background: var(--yellow-soft);
+  border-radius: var(--r-sm);
+  padding-inline: var(--sp-2);
+}
+
+body[data-page="overview"] .cockpit-alert-row .alert-name {
+  flex: 0 1 auto;
+  min-width: 90px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+
+body[data-page="overview"] .alert-lamps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+/* 四态三形（BV5）：通=实心 / 不通=实心红 / NA=短横 / 未取证=灰描边空心环。
+   150ms 颜色过渡 + 一次性放大脉冲；禁止 spring（状态色过冲会被读成「又坏了一次」）。 */
+body[data-page="overview"] .lamp {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background var(--t-fast) var(--ease-apple), border-color var(--t-fast) var(--ease-apple);
+}
+
+body[data-page="overview"] .lamp-ok { background: var(--status-dot-ok); }
+body[data-page="overview"] .lamp-fail { background: var(--status-dot-fail); }
+body[data-page="overview"] .lamp-na {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--status-dot-na);
+}
+body[data-page="overview"] .lamp-unknown {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.25px var(--status-dot-ring);
+}
+
+body[data-page="overview"] .lamp.is-lamp-changed {
+  animation: lampPulse 300ms var(--ease-out);
+}
+
+@keyframes lampPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+body[data-page="overview"] .alert-pills {
+  display: inline-flex;
+  gap: var(--sp-1);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
 body[data-page="overview"] .overview-issue-pill {
   display: inline-flex;
   align-items: center;
@@ -239,6 +399,7 @@ body[data-page="overview"] .overview-issue-pill {
   font-size: var(--fs-1);
   font-weight: 600;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 body[data-page="overview"] .overview-issue-pill.red {
@@ -256,250 +417,140 @@ body[data-page="overview"] .overview-issue-pill.blue {
   background: var(--blue-soft);
 }
 
-body[data-page="overview"] .overview-table-stage .table-shell {
-  margin-top: var(--sp-1);
-}
-
-body[data-page="overview"] .overview-country-list {
-  margin-top: var(--sp-2);
-}
-
-body[data-page="overview"] .overview-table-stage {
-  margin-top: var(--sp-3);
-}
-
-body[data-page="overview"] .overview-table-stage .panel-body,
-body[data-page="overview"] .overview-control-panel .panel-body {
-  padding: var(--sp-5);
-}
-
-body[data-page="overview"] .overview-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3);
-}
-
-body[data-page="overview"] .overview-mini-card {
-  display: grid;
-  gap: var(--sp-1);
-  min-width: 0;
-  padding: var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--muted) 8%, transparent);
-}
-
-body[data-page="overview"] .overview-mini-card.tone-green {
-  background: var(--green-soft);
-}
-
-body[data-page="overview"] .overview-mini-card.tone-yellow {
-  background: var(--yellow-soft);
-}
-
-body[data-page="overview"] .overview-mini-card.tone-blue {
-  background: var(--blue-soft);
-}
-
-body[data-page="overview"] .overview-mini-label {
+/* 「上次确认」不上色（BV13：红已经 pill 一次，二红打架） */
+body[data-page="overview"] .alert-ack {
+  flex: none;
   color: var(--muted);
   font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-body[data-page="overview"] .overview-mini-value {
-  font-size: var(--fs-4);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-}
-
-body[data-page="overview"] .overview-mini-note {
-  color: var(--muted);
-  font-size: var(--fs-1);
-  line-height: 1.45;
-}
-
-body[data-page="overview"] .overview-probe-card {
-  display: grid;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--muted) 8%, transparent);
-}
-
-body[data-page="overview"] .overview-probe-card.tone-green {
-  background: var(--green-soft);
-}
-
-body[data-page="overview"] .overview-probe-card.tone-blue {
-  background: var(--blue-soft);
-}
-
-body[data-page="overview"] .overview-probe-card.tone-yellow {
-  background: var(--yellow-soft);
-}
-
-body[data-page="overview"] .overview-probe-card.tone-muted {
-  background: color-mix(in srgb, var(--muted) 12%, transparent);
-}
-
-body[data-page="overview"] .overview-probe-topline {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-
-body[data-page="overview"] .overview-probe-copy {
-  min-width: 0;
-}
-
-body[data-page="overview"] .overview-probe-copy strong {
-  display: block;
-  font-size: var(--fs-2);
-  line-height: 1.3;
-}
-
-body[data-page="overview"] .overview-probe-copy p {
-  margin: var(--sp-1) 0 0;
-  color: var(--muted);
-  font-size: var(--fs-1);
-  line-height: 1.45;
-}
-
-body[data-page="overview"] .overview-probe-badges {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-body[data-page="overview"] .overview-probe-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 22px;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0;
   white-space: nowrap;
 }
 
-body[data-page="overview"] .overview-probe-badge.tone-green {
-  color: var(--success-text);
-  background: var(--green-soft);
-}
-
-body[data-page="overview"] .overview-probe-badge.tone-blue {
-  color: var(--info-text);
-  background: var(--blue-soft);
-}
-
-body[data-page="overview"] .overview-probe-badge.tone-muted {
-  color: var(--muted);
-  background: color-mix(in srgb, var(--muted) 14%, transparent);
-}
-
-body[data-page="overview"] .overview-probe-badge.tone-yellow {
-  color: var(--warning-text);
-  background: var(--yellow-soft);
-}
-
-body[data-page="overview"] .overview-probe-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+body[data-page="overview"] .table-actions {
+  display: inline-flex;
+  align-items: center;
   gap: var(--sp-2);
+  flex: none;
 }
 
-body[data-page="overview"] .overview-probe-metric {
-  display: grid;
-  gap: var(--sp-1);
-  min-width: 0;
-  padding: var(--sp-3);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--muted) 8%, transparent);
-  border: 1px solid var(--line);
-}
-
-body[data-page="overview"] .overview-probe-metric span {
-  color: var(--muted);
+body[data-page="overview"] .table-action-primary,
+body[data-page="overview"] .table-action-pill {
+  min-height: 26px;
+  padding: 0 var(--sp-2);
   font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
-body[data-page="overview"] .overview-probe-metric strong {
-  font-size: var(--fs-3);
-  line-height: 1.2;
-  letter-spacing: 0;
+/* ============ B 任务活动（append-only 流水） ============ */
+body[data-page="overview"] .cockpit-event-list {
+  display: grid;
+  gap: 0;
+}
+
+body[data-page="overview"] .cockpit-event-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 30px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-1);
+}
+
+body[data-page="overview"] .cockpit-event-row:first-child {
+  border-top: 0;
+}
+
+body[data-page="overview"] .cockpit-event-row .ev-time {
+  flex: none;
+  width: 66px;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-body[data-page="overview"] .overview-probe-metric small {
-  color: var(--muted);
-  font-size: var(--fs-1);
-  line-height: 1.45;
+body[data-page="overview"] .cockpit-event-row .ev-type {
+  flex: none;
+  font-weight: 600;
 }
 
-body[data-page="overview"] .overview-probe-error {
+body[data-page="overview"] .cockpit-event-row .ev-type.tone-muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+body[data-page="overview"] .cockpit-event-row .ev-node {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="overview"] .cockpit-event-row.is-batch .ev-type {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+body[data-page="overview"] .cockpit-event-row.is-failed .ev-type {
+  color: var(--danger-text);
+}
+
+/* ============ C/D/E kv 面板（替代大卡） ============ */
+body[data-page="overview"] .cockpit-kv {
   display: grid;
   gap: var(--sp-1);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-sm);
-  border: 1px solid color-mix(in srgb, var(--yellow) 24%, transparent);
-  background: var(--yellow-soft);
 }
 
-body[data-page="overview"] .overview-probe-error span {
-  color: var(--muted);
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+body[data-page="overview"] .cockpit-kv details {
+  border: 0;
 }
 
-body[data-page="overview"] .overview-probe-error strong {
-  font-size: var(--fs-2);
-  line-height: 1.45;
-  font-weight: 600;
+body[data-page="overview"] .cockpit-kv summary {
+  list-style: none;
+  cursor: pointer;
 }
 
-body[data-page="overview"] .overview-inline-alert {
+body[data-page="overview"] .cockpit-kv summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-page="overview"] .cockpit-kv .kv-row {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-3);
-  padding: var(--sp-3);
-  border: 1px solid color-mix(in srgb, var(--yellow) 24%, transparent);
-  border-radius: var(--r-md);
-  background: var(--yellow-soft);
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line);
 }
 
-body[data-page="overview"] .overview-inline-alert strong {
-  font-size: var(--fs-2);
+body[data-page="overview"] .cockpit-kv .kv-row:first-child {
+  border-top: 0;
 }
 
-body[data-page="overview"] .overview-inline-alert p {
-  margin: var(--sp-1) 0 0;
+body[data-page="overview"] .cockpit-kv .kv-label {
+  flex: none;
   color: var(--muted);
   font-size: var(--fs-1);
-  line-height: 1.45;
+  font-weight: 600;
 }
 
-body[data-page="overview"] .overview-summary-section {
-  margin-top: var(--sp-3);
+body[data-page="overview"] .cockpit-kv .kv-value {
+  min-width: 0;
+  text-align: right;
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-body[data-page="overview"] .overview-summary-section-head {
+body[data-page="overview"] .cockpit-kv .kv-value.is-muted {
+  color: var(--muted);
+  font-size: var(--fs-1);
+}
+
+body[data-page="overview"] .cockpit-kv .kv-value .table-action-inline {
+  margin-left: var(--sp-2);
+}
+
+body[data-page="overview"] .cockpit-geo-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -507,23 +558,20 @@ body[data-page="overview"] .overview-summary-section-head {
   margin-bottom: var(--sp-2);
 }
 
-body[data-page="overview"] .overview-summary-section-head strong {
+body[data-page="overview"] .cockpit-geo-head strong {
   font-size: var(--fs-2);
 }
 
-body[data-page="overview"] .overview-summary-section-head span {
+body[data-page="overview"] .cockpit-geo-head span {
   color: var(--muted);
   font-size: var(--fs-1);
 }
 
-body[data-page="overview"] .overview-control-panel .event-list {
-  gap: var(--sp-2);
+body[data-page="overview"] .overview-country-list {
+  margin-top: var(--sp-2);
 }
 
-body[data-page="overview"] .overview-control-panel .event {
-  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
-}
-
+/* ============ E 国家覆盖 ============ */
 body[data-page="overview"] .country-list {
   display: grid;
   gap: var(--sp-2);
@@ -597,6 +645,7 @@ body[data-page="overview"] .country-bar.compact {
   margin-top: var(--sp-2);
 }
 
+/* ============ F 预览表（不进轮询环，BM2 护栏3） ============ */
 body[data-page="overview"] .list-table-preview {
   min-width: 560px;
 }
@@ -639,75 +688,89 @@ body[data-page="overview"] .list-table td {
   padding: var(--sp-2) var(--sp-3);
 }
 
-body[data-page="overview"] .table-actions {
-  gap: var(--sp-2);
+/* ============ 宽度阶梯（BV2/BV11 实测宽：strip 自然宽 844） ============ */
+/* 901-1100：允许 strip 折行；隐藏优先级 = 任务在途 → 巡检「下轮」字样。
+   「更新于」与心跳 ping 是新鲜度二证据，不可同时缺（BV9），不隐藏。 */
+@media (max-width: 1100px) and (min-width: 901px) {
+  body[data-page="overview"] .heart-tasks {
+    display: none;
+  }
 }
 
-body[data-page="overview"] .table-action-primary,
-body[data-page="overview"] .table-action-pill {
-  min-height: 26px;
-  padding: 0 var(--sp-2);
-  font-size: var(--fs-1);
+/* 901-1000：右列只剩 ~655，巡检心跳去掉「下轮」字样只留时刻 */
+@media (max-width: 1000px) and (min-width: 901px) {
+  body[data-page="overview"] .heart-probe .probe-next-label {
+    display: none;
+  }
 }
 
 @media (max-width: 980px) {
   body[data-page="overview"] .overview-focus {
     grid-template-columns: 1fr;
   }
+}
 
-  body[data-page="overview"] .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  body[data-page="overview"] .overview-mini-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  body[data-page="overview"] .overview-probe-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ≤900：strip 折两行（行1 舰队+计数 412 实测 ✓，行2 心跳 393 ✓）；
+   A→B→C→D→E 单列，火情永远最先（BI11 条件：SSH 告警已并入 A 队首）。 */
+@media (max-width: 900px) {
+  body[data-page="overview"] .cockpit-hearts {
+    margin-left: 0;
   }
 }
 
+/* ≤720：手机值班。比例分段条 + 仅异常计数（BV11 实测 390 连单节点条都装不下）；
+   成本/国家 details 收起（BI11：390 页高 ~5100px，值班者要摸得到底）。 */
 @media (max-width: 720px) {
-  body[data-page="overview"] .metrics-grid,
-  body[data-page="overview"] .country-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  body[data-page="overview"] .fleet-bar {
+    display: none;
   }
 
-  body[data-page="overview"] .overview-mini-grid {
-    grid-template-columns: 1fr;
+  body[data-page="overview"] .fleet-proportional {
+    display: flex;
   }
 
-  body[data-page="overview"] .overview-probe-topline {
-    flex-direction: column;
+  body[data-page="overview"] .fleet-counts .fc-total,
+  body[data-page="overview"] .fleet-counts .fc-active,
+  body[data-page="overview"] .heart-tasks {
+    display: none;
   }
 
-  body[data-page="overview"] .overview-probe-badges {
-    justify-content: flex-start;
+  body[data-page="overview"] .cockpit-alert-row {
+    flex-wrap: wrap;
+    min-height: 40px;
   }
 
-  body[data-page="overview"] .overview-probe-metrics {
-    grid-template-columns: 1fr;
-  }
-
-  body[data-page="overview"] .overview-inline-alert {
-    flex-direction: column;
-    align-items: flex-start;
+  body[data-page="overview"] .alert-ack {
+    order: 5;
+    margin-left: auto;
   }
 
   body[data-page="overview"] .country-list-row {
     grid-template-columns: 1fr;
   }
 
-  body[data-page="overview"] .overview-attention-item {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  body[data-page="overview"] .overview-attention-tags,
-  body[data-page="overview"] .overview-panel-actions,
-  body[data-page="overview"] .overview-summary-actions,
-  body[data-page="overview"] .overview-attention-actions {
+  body[data-page="overview"] .overview-panel-actions {
     justify-content: flex-start;
   }
+}
+
+/* ============ 刷新按钮忙态（BM5，引擎打 aria-busy 即生效） ============ */
+body[data-page="overview"] #page-refresh[aria-busy="true"] {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body[data-page="overview"] #page-refresh[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 25%,
+    var(--surface-hover) 50%,
+    transparent 75%
+  );
+  background-size: 400% 100%;
+  animation: fbShimmer 1.2s linear infinite;
 }

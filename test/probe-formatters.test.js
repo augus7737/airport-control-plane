@@ -55,7 +55,7 @@ test("节点分层文案：管理链路正常但业务口不通时要单独报�
   };
 
   assert.equal(formatNodeLayerAlert(node), "业务入口不通 · 端口拒绝");
-  assert.equal(formatNodeLayerStatus(node), "管理链路 通 / 业务入口 不通 / 入口上游 不适用");
+  assert.equal(formatNodeLayerStatus(node), "管理链路 通 / 业务入口 不通 / relay 上游 不适用");
 
   node.layer_status.failed_layer = "management";
   assert.equal(formatNodeLayerAlert(node), "", "管理链路故障已经由状态徽章表达，不再叠一层红");
@@ -67,7 +67,7 @@ test("节点分层文案：管理链路正常但业务口不通时要单独报�
     target: "198.51.100.9:443",
     reason_code: "relay_upstream_probe_failed",
   };
-  assert.equal(formatNodeLayerAlert(node), "入口上游不通 · 入口到上游探测失败");
+  assert.equal(formatNodeLayerAlert(node), "relay 上游不通 · 入口到上游探测失败");
 
   assert.equal(formatNodeLayerAlert({ status: "new" }), "");
   assert.equal(formatNodeLayerStatus({ status: "new" }), "");

@@ -23,6 +23,7 @@ export function createPageRenderRuntime({
   renderTasksPage,
   renderTerminalPage,
   renderTokensPage,
+  refreshOverview,
   setupAccessUsersPage,
   setupAssetModal,
   setupManualModal,
@@ -55,17 +56,30 @@ export function createPageRenderRuntime({
   const FIRST_RENDER_GATE_MS = 700;
 
   // 「控制面 在线」不再当静态摆设（旧 F6）：接 /healthz 真实探活。
+  // 驾驶舱会审 BM1：单次网络抖动不得翻红——连续 2 败才离线（●只由 healthz 驱动；
+  // 数据 GET 失败走「更新于」变灰通道，两个信号源不得混线）。
   let serviceStateTimer = null;
+  let serviceStateFails = 0;
   async function syncServiceState() {
     const el = documentRef.getElementById("service-state");
     if (!el) {
       return;
     }
+    let ok = false;
     try {
       const response = await fetchImpl("/healthz");
-      el.textContent = response.ok ? "在线" : "离线";
-      el.classList.toggle("is-offline", !response.ok);
+      ok = response.ok;
     } catch {
+      ok = false;
+    }
+    if (ok) {
+      serviceStateFails = 0;
+      el.textContent = "在线";
+      el.classList.remove("is-offline");
+      return;
+    }
+    serviceStateFails += 1;
+    if (serviceStateFails >= 2) {
       el.textContent = "离线";
       el.classList.add("is-offline");
     }
@@ -173,6 +187,11 @@ export function createPageRenderRuntime({
     if (refreshButton && refreshButton.dataset.bound !== "true") {
       refreshButton.dataset.bound = "true";
       refreshButton.addEventListener("click", () => {
+        // BM5：驾驶舱手动刷新 join 轮询 tick——不得走 renderPage（实测=入场重放+22 GET 风暴）。
+        if (page === "overview" && typeof refreshOverview === "function") {
+          void refreshOverview(refreshButton);
+          return;
+        }
         void renderPage();
       });
     }
