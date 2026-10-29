@@ -24,3 +24,5 @@ data-prod/
 output/
 data/*
 !data/.gitkeep
+
+shots/

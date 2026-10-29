@@ -15,9 +15,10 @@ body[data-page="terminal"] .workspace {
 
 .terminal-toolbar,
 .terminal-presets,
-.mode-toggle,
-.terminal-run-item-head {
+.terminal-run-item-head,
+.mode-toggle {
   display: flex;
+  align-items: center;
   gap: var(--sp-3);
   flex-wrap: wrap;
 }
@@ -85,26 +86,40 @@ body[data-page="terminal"] .workspace {
   line-height: 1.55;
 }
 
+/* 执行目标统计：三格合成一张卡（Apple stat cluster），列间发丝线分隔，
+ * 避免 3 列 × 112px 的窄条碎片在文本处折行成灾 */
 .terminal-selection-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-card);
 }
 
 .terminal-selection-stat {
   display: grid;
   gap: var(--sp-1);
   padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.terminal-selection-stat:first-child {
+  border-left: 0;
 }
 
 .terminal-composer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(320px, 0.96fr);
+  grid-template-columns: 1fr;
   gap: var(--sp-4);
 }
 
 .terminal-composer-card {
   display: grid;
+  align-content: start;
   gap: var(--sp-4);
   padding: var(--sp-4);
 }
@@ -514,6 +529,16 @@ body[data-page="terminal"] .workspace {
   .terminal-selection-summary,
   .terminal-shell-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* 统计簇堆叠后：发丝线从左侧换到顶部 */
+  .terminal-selection-stat {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .terminal-selection-stat:first-child {
+    border-top: 0;
   }
 
   .terminal-node-head,

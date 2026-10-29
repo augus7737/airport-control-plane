@@ -210,7 +210,7 @@ export function createTerminalPageModule(dependencies) {
             `;
             })
             .join("")
-        : '<div class="empty">还没有执行记录。你可以先在左侧选择节点并发起一轮批量命令或脚本。</div>';
+        : '<div class="empty">还没有执行记录。先在上方选择节点，再发起一轮批量命令或脚本。</div>';
 
     // 有在途批次时挂上定时器，回显自己更新，不需要人守着点刷新。
     actions.syncOperationPoll();
@@ -341,13 +341,13 @@ export function createTerminalPageModule(dependencies) {
             <div class="terminal-guide-grid">
               <article class="terminal-guide-card"><strong>命令模式</strong><p>适合快速执行诊断、重启服务、看进程和安装少量依赖。</p></article>
               <article class="terminal-guide-card"><strong>脚本模式</strong><p>适合做初始化、部署模板和面板接入动作，支持复用同一份标准脚本。</p></article>
-              <article class="terminal-guide-card"><strong>入口 / 中转分批</strong><p>如果一批节点都挂在同一台跳板下，后续最好支持限流并发，避免链路被打爆。</p></article>
+              <article class="terminal-guide-card"><strong>入口 / 中转分批</strong><p>如果同一批节点都挂在同一台跳板下，建议分成更小的批次多次执行，避免单条链路过载。</p></article>
             </div>
           </div>
         </section>
         <section class="panel">
           <div class="panel-body">
-            <div class="panel-title"><div><h3>最近执行</h3><p>点击一条记录，右侧会切换到对应的节点回显。</p></div></div>
+            <div class="panel-title"><div><h3>最近执行</h3><p>点击一条记录，下方会切换到对应的节点回显。</p></div></div>
             <div class="terminal-run-list">
               ${operationItems || '<div class="empty">暂无执行记录。</div>'}
             </div>
