@@ -467,6 +467,12 @@ tbody tr:last-child td {
   box-shadow: var(--shadow-lg);
 }
 
+/* details 关闭态显式门控：作者级 display:grid 会压过 UA 对 closed
+ * details content-slot 的隐藏兜底，面板关闭时不该有布局盒 */
+.node-row-menu:not([open]) .node-row-menu-panel {
+  display: none;
+}
+
 .node-row-menu-item {
   display: flex;
   align-items: center;

@@ -6,7 +6,7 @@ import path from "node:path";
 
 const [pagePath = "/terminal.html", w = "1440", h = "900", user = "admin", pass = ""] = process.argv.slice(2);
 const port = 9334;
-const baseUrl = "http://127.0.0.1:8125";
+const baseUrl = process.env.SHOT_BASE_URL || "http://127.0.0.1:8125";
 
 function findEdge() {
   const cands = [

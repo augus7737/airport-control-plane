@@ -1,4 +1,4 @@
-import { confirmDialog } from "../components/feedback.js";
+import { confirmDialog, showToast } from "../components/feedback.js";
 
 export function createNodeShellBindingsModule(dependencies) {
   const {
@@ -40,10 +40,7 @@ export function createNodeShellBindingsModule(dependencies) {
         }
 
         if (!nodeShellWritable()) {
-          appState.nodeTerminal.message = {
-            type: "error",
-            text: "当前会话还未就绪，请先打开或刷新 Web Shell。",
-          };
+          showToast("当前会话还未就绪，请先打开或刷新 Web Shell。", { tone: "warn" });
           patchNodeShellDom();
           return;
         }
@@ -55,18 +52,12 @@ export function createNodeShellBindingsModule(dependencies) {
             ...appState.nodeTerminal.history.filter((item) => item !== command),
           ].slice(0, 20);
           appState.nodeTerminal.historyIndex = -1;
-          appState.nodeTerminal.message = {
-            type: "success",
-            text: `已将“${button.textContent.trim()}”发送到 ${getNodeDisplayName(node)}。`,
-          };
+          showToast(`已将“${button.textContent.trim()}”发送到 ${getNodeDisplayName(node)}。`, { tone: "ok" });
           patchNodeShellDom(true);
           focusNodeShellTerminal();
           scheduleNodeShellPolling(200, { resetTracker: true });
         } catch (error) {
-          appState.nodeTerminal.message = {
-            type: "error",
-            text: error instanceof Error ? error.message : "发送命令失败",
-          };
+          showToast(error instanceof Error ? error.message : "发送命令失败", { tone: "danger" });
           patchNodeShellDom();
         }
       });
@@ -77,31 +68,22 @@ export function createNodeShellBindingsModule(dependencies) {
     });
 
     documentRef.getElementById("node-shell-open")?.addEventListener("click", async () => {
-      appState.nodeTerminal.message = {
-        type: "success",
-        text: "正在建立会话，请稍候...",
-      };
       appState.nodeTerminal.sessionStatus = "starting";
       patchNodeShellDom(true);
+      showToast("正在建立会话，请稍候...", { tone: "info" });
 
       try {
         const session = await createNodeShellSession(node.id);
-        appState.nodeTerminal.message = {
-          type: "success",
-          text: `已为 ${getNodeDisplayName(node)} 建立 Web Shell 会话。`,
-        };
-        renderCurrentContent();
+        showToast(`已为 ${getNodeDisplayName(node)} 建立 Web Shell 会话。`, { tone: "ok" });
+        patchNodeShellDom(true);
         windowRef.requestAnimationFrame(() => {
           focusNodeShellTerminal();
         });
         scheduleNodeShellPolling(session.status === "open" ? 600 : 200, { resetTracker: true });
       } catch (error) {
         resetNodeShellState();
-        appState.nodeTerminal.message = {
-          type: "error",
-          text: error instanceof Error ? error.message : "创建会话失败",
-        };
-        renderCurrentContent();
+        showToast(error instanceof Error ? error.message : "创建会话失败", { tone: "danger" });
+        patchNodeShellDom();
       }
     });
 
@@ -112,18 +94,12 @@ export function createNodeShellBindingsModule(dependencies) {
 
       try {
         await loadNodeShellSession(appState.nodeTerminal.sessionId, { forceScroll: true });
-        appState.nodeTerminal.message = {
-          type: "success",
-          text: "当前 Web Shell 会话已刷新。",
-        };
+        showToast("当前 Web Shell 会话已刷新。", { tone: "ok" });
         patchNodeShellDom(true);
         focusNodeShellTerminal();
         scheduleNodeShellPolling(600, { resetTracker: true });
       } catch (error) {
-        appState.nodeTerminal.message = {
-          type: "error",
-          text: error instanceof Error ? error.message : "获取会话失败",
-        };
+        showToast(error instanceof Error ? error.message : "获取会话失败", { tone: "danger" });
         patchNodeShellDom();
       }
     });
@@ -147,16 +123,10 @@ export function createNodeShellBindingsModule(dependencies) {
         await closeNodeShellSession(appState.nodeTerminal.sessionId);
         clearNodeShellInputState();
         clearNodeShellPolling();
-        appState.nodeTerminal.message = {
-          type: "success",
-          text: "当前 Web Shell 会话已结束。",
-        };
-        renderCurrentContent();
+        showToast("当前 Web Shell 会话已结束。", { tone: "ok" });
+        patchNodeShellDom(true);
       } catch (error) {
-        appState.nodeTerminal.message = {
-          type: "error",
-          text: error instanceof Error ? error.message : "关闭会话失败",
-        };
+        showToast(error instanceof Error ? error.message : "关闭会话失败", { tone: "danger" });
         patchNodeShellDom();
       }
     });

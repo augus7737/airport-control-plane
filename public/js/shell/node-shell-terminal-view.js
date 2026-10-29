@@ -20,6 +20,8 @@ export function createNodeShellTerminalViewController(dependencies) {
   let renderedOutput = "";
   let renderedPlaceholder = false;
   let resizeHandler = null;
+  let resizeObserver = null;
+  let fitFrame = 0;
 
   function cleanTerminalScreenOutput(value) {
     return String(value || "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "");
@@ -43,6 +45,12 @@ export function createNodeShellTerminalViewController(dependencies) {
       windowRef.removeEventListener("resize", resizeHandler);
     }
     resizeHandler = null;
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    if (fitFrame) {
+      windowRef.cancelAnimationFrame(fitFrame);
+      fitFrame = 0;
+    }
     fitAddon = null;
     onDisposeTerminal();
 
@@ -66,7 +74,6 @@ export function createNodeShellTerminalViewController(dependencies) {
 
     if (terminal && terminalHost === host) {
       windowShell?.classList.add("shell-xterm-ready");
-      fitAddon?.fit();
       return terminal;
     }
 
@@ -82,6 +89,9 @@ export function createNodeShellTerminalViewController(dependencies) {
         fontSize: 13,
         lineHeight: 1.45,
         scrollback: 5000,
+        // 用户按方向键/输入时不强跳底部：否则在回滚区阅读历史时，
+        // 任何一次按键都把视口拽回底部（"下拉阅读历史"直接失效）
+        scrollOnUserInput: false,
         theme: {
           background: "#000000",
           foreground: "#f2f2f7",
@@ -109,15 +119,40 @@ export function createNodeShellTerminalViewController(dependencies) {
         const immediate = /[\r\n\u0003\u0004\u0009\u007f\u001b]/.test(data) || data.length > 24;
         onQueueInput(data, { immediate });
       });
+
+      // 滚轮守卫（motion S1 Critical）：xterm 在无回滚内容时会把滚轮
+      // 转成 ESC[A/B 方向键注入 shell 并 preventDefault —— 表现为
+      // "滚了什么都没发生 / 悄悄翻 bash 历史"。viewport 可滚（有回滚）
+      // 时交回 xterm；否则 return false 放行页面原生滚动。
+      terminal.attachCustomWheelEventHandler((event) => {
+        const viewport = host.querySelector(".xterm-viewport");
+        if (!viewport) {
+          return true;
+        }
+        return viewport.scrollHeight > viewport.clientHeight;
+      });
+
       terminalHost = host;
       windowShell?.classList.add("shell-xterm-ready");
 
-      resizeHandler = () => {
-        fitAddon?.fit();
+      const scheduleFit = () => {
+        if (fitFrame) {
+          windowRef.cancelAnimationFrame(fitFrame);
+        }
+        fitFrame = windowRef.requestAnimationFrame(() => {
+          fitFrame = 0;
+          fitAddon?.fit();
+        });
       };
-      windowRef.addEventListener("resize", resizeHandler);
 
-      fitAddon?.fit();
+      if (typeof windowRef.ResizeObserver === "function") {
+        resizeObserver = new windowRef.ResizeObserver(scheduleFit);
+        resizeObserver.observe(host);
+      } else {
+        resizeHandler = scheduleFit;
+        windowRef.addEventListener("resize", resizeHandler);
+      }
+      scheduleFit();
       return terminal;
     } catch {
       disposeTerminal();
@@ -167,7 +202,6 @@ export function createNodeShellTerminalViewController(dependencies) {
 
     renderedOutput = nextOutput;
     renderedPlaceholder = isPlaceholder;
-    fitAddon?.fit();
 
     if (options.focusTerminal && isWritable()) {
       term.focus();

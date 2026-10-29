@@ -143,3 +143,46 @@ modal 骨架每页只渲染一次（不在 `#page-content` 内），是全站唯
 ## 4. 无法运行的检查（如实声明）
 
 本次为源码级评审，未启动浏览器实测帧率与动画回放；M1 的重放行为由渲染路径代码（innerHTML 全量替换 + class 在模板字符串中）推断，置信度高但建议以一次手动验证收尾：节点页搜索框输入→停顿，观察整页是否重新淡入。
+
+---
+
+## 5. 专项诊断：节点终端 shell.html "下拉/滚动时怪"（2026-10-29，只诊断未改码）
+
+取证源：lead 的 `shots/shell-1440x900.json`（state1 打开后 / state2 预设命令+Enter×12 后 / state3 滚轮上滚 5×-240 后；`scripts/ui-shell-inspect.mjs` 流程已核对，页面带 `auto_open_shell=1`）。minified vendor 代码用只读脚本提取（`scratch/motion-critic/xterm-extract.js`）。
+
+**关键实测**：三态中 `hint` 均为"请先打开 Web Shell…"、`legacyScreen.text` 均为占位文案 → **捕获时会话根本没进入可写状态**，终端里只有 3 行占位文本；`viewport` 三态 `scrollTop:0, scrollHeight===clientHeight(546)`；state2→state3 所有几何完全不变（滚轮事件被吞掉后无任何可见后果）；state1→state2 `docScrollH 1202→1262(+60)`、终端卡 `y 496→542(+46)`、xterm 宿主 `h 528→570(+42)`、`rows.kids 25→26`、`.xterm-screen w 609→708(+99)`。
+
+### S1 · Critical："回滚缓冲区没生效"是误诊——滚轮在无 scrollback 时被 xterm 转成方向键注入并被 preventDefault
+- 现象：终端内滚轮上滚，终端不滚、页面也不滚。
+- 实测：5×deltaY=-240 后 `scrollTop` 仍 0，`scrollHeight===clientHeight`。
+- 根因链：
+  1. `scrollback:5000`（node-shell-terminal-view.js:84）本身没被 CSS 误伤——vendor xterm.css:115-117 `.xterm-scroll-area{visibility:hidden}` 是正常 spacer，项目 CSS 对 xterm 的全部覆盖只在 shell.css:89-117（display/border-radius/inset-inline），没碰 overflow/height on scroll-area。
+  2. xterm 的 `Buffer.hasScrollback = _hasScrollback && lines.maxLength > rows`（vendor xterm.js，`get hasScrollback(){return this._hasScrollback&&this.lines.maxLength>this._rows}`）。输出只有占位 3 行 < 25 行屏 → `hasScrollback=false` → scroll 区高度=rows×行高=clientHeight，`scrollHeight===clientHeight` 是**正确行为**：根本没有可回滚内容。
+  3. 真正"怪"的在 vendor xterm.js `bindMouse` 的 wheel 监听（提取片段：`if(!this.buffer.hasScrollback){const t=this.viewport.getLinesScrolled(e); if(0===t)return; const i=ESC+…("A":"B"); … this.coreService.triggerDataEvent(s,!0), this.cancel(e,!0)}`）：**无 scrollback 时滚轮被转成 ↑/↓ 方向键发给 shell 并 preventDefault**。本次会话不可写，键被输入队列丢弃（node-shell-runtime.js:46-48 → input-queue），于是滚轮"什么都没发生"且页面也不滚；在可写的真实会话里，滚轮上滚=悄悄翻 bash 历史，这就是用户说的"怪怪的"。`-240px×5 ≈ 每次 12 行 × 5 ≈ 60 次方向键`。
+- 建议修法：用公开 API `terminal.attachCustomWheelEventHandler`（vendor xterm.js 已含该 API，public Terminal 有 `attachCustomWheelEventHandler`）：读 `.xterm-viewport` 的 `scrollHeight>clientHeight`（公开 DOM，可靠），false 时 return false 放行给页面滚动。约 5 行 JS，在 ensureTerminal（node-shell-terminal-view.js:107 后）挂载。
+
+### S2 · High：瞬态消息条插在定高终端卡上方 → 每次操作整页回流、终端卡被推下 46px
+- 现象/实测：state1→state2 `docScrollH +60`、终端卡 `y +46`。
+- 根因：取证脚本 line 77 点的预设按钮走 node-shell-bindings.js:35-72——无论成功（:58-62 `已将"…"发送到…`）还是未就绪报错（:43-47），都设置 `appState.nodeTerminal.message` 并 `patchNodeShellDom()`；patchDom 把 `.message` div 写进 `#node-terminal-message`（node-shell-terminal-view.js:232-238 → terminal-page.js:450-456），位置紧贴 `.single-terminal-window` 上方。`.message` 占流内 ~61px（padding 12×2 + border 2 + 14px×1.5 行高 + margin-top 14，layout.css .button 同族 token；实测 +60 吻合），出现/消失都会把下方定高终端卡整体平移。消息消失（下一次 patch 清空）时再跳回来——来回下拉时"画面跳动"。
+- 建议修法：给 `#node-terminal-message` 槽位在会话存在时保留 `min-height`（约 61px），或把消息改成绝对定位 overlay 挂在终端卡头部下方；不要让它参与文档流高度。
+
+### S3 · High：xterm 宿主被 CSS 改成 content-height → 定高窗口内"棘轮式"增高、行/列重排、底部裁切
+- 实测：xterm 宿主 `h 528→570(+42)`，rows `25→26`，`.xterm-screen w 609→708(+99)`；窗口 `.single-terminal-window` 恒 558（clamp(360px,62vh,620px)，shell.css:74-77）。
+- 根因：shell.css:79-82 `body[data-page="shell"] .single-terminal-window .terminal-screen { min-height:0; height:auto }`——该元素同时带 `terminal-screen terminal-screen-xterm` 两个 class（terminal-page.js:466），shell.css:79 的特异度 (0,3,1) **压过** shell.css:93 `.terminal-screen-xterm { height:100% }` 的 (0,2,1) → xterm 宿主高度按内容（rows×行高）而非容器；每次 `renderViewport` 都 `fitAddon.fit()`（node-shell-terminal-view.js:170），fit 由宿主测行数 → 行数决定内容高 → 宿主更高 → 下次 fit 更多行：单向棘轮。宿主超出定高窗口（terminal.css:430-438 `overflow:hidden`）后底部 ~46px 被裁（末行/光标行可能被切），且 cols 也重算（screen 宽 +99px）导致已写内容重新折行——视觉上的"内容自己重排"。
+- 建议修法：把 shell.css:93 的选择器提权为 `.terminal-screen.terminal-screen-xterm { height:100% }`（或从 :79 的 selector 里排除 `-xterm`）；`fit()` 只在 ResizeObserver/窗口 resize 去抖后调用，从 renderViewport 移除。
+
+### S4 · Medium：打开/关闭会话走 `renderCurrentContent()` → 终端整块 fade-up 重放 + xterm 销毁重建
+- 根因：node-shell-bindings.js:93（open 成功）/:104（open 失败）/:154（close）调 `renderCurrentContent()` → `#page-content` 全量 innerHTML 重建（page-render-runtime.js:57-85）→ `.workspace fade-up`（terminal-page.js:417）重放 560ms 入场（=M1 病在 shell 页的实例）；新宿主节点使 `ensureTerminal()` 走 dispose+`new Terminal()`（node-shell-terminal-view.js:67-74,100-107），已有输出整段重写、任何回滚位置清零。
+- 建议修法：这三处只改按钮 disabled/文案/状态徽标，`patchDom` 已全部覆盖（node-shell-terminal-view.js:181-272），可直接替换为 `patchNodeShellDom(true)`；配合 motion.md M1 的首帧门控。
+
+### S5 · Low：空滚动条槽（异常 3）是 vendor 默认，不建议改 overflow 值
+- 根因：xterm.css:93-103 `.xterm-viewport { overflow-y: scroll }`——xterm 为防 scrollback 出现瞬间的横向 reflow 故意恒占槽；项目只覆写 border-radius（shell.css:105-107）。
+- 建议修法：保持 `scroll`，只美化槽：`body[data-page="shell"] .xterm-viewport::-webkit-scrollbar{width:10px}` + thumb 用 `--line-strong` 半透明；改成 `auto` 会在越过一屏瞬间发生列宽跳变，得不偿失。
+
+### S6 · Low：滚动时 sticky aside 顶进 sticky topbar 底下
+- 根因：shell.css:69-72 aside 首面板 `sticky top: var(--sp-4)`(16px)，而 topbar sticky 高 ~53px 且半透明（layout.css:221-234，z-index:40）→ 页面滚动时会话面板顶部藏在毛玻璃 topbar 下。
+- 建议修法：`top` 改为 topbar 高度 + 间距（~64px），与任务页 `top:132px`（tasks.css:181-182）同理。
+
+### 结论一句话
+"下拉怪"不是 scrollback 配置失效：是**①无 scrollback 时 xterm 把滚轮吞成方向键（页面和终端都不滚）**、**②瞬态消息条把定高终端卡推下 ~46px**、**③xterm 宿主被 height:auto 棘轮式撑高导致裁切与重排**三件事叠加；S1 一个 `attachCustomWheelEventHandler` 就能让页面滚动恢复如常，S2+S3 消掉跳动，S4 顺带消掉整块重淡入。
+

@@ -14,7 +14,7 @@ const pageStyles = {
   overview: ["public/styles/pages/overview.css"],
   nodes: ["public/styles/pages/nodes.css"],
   "node-detail": ["public/styles/pages/node-detail.css"],
-  shell: ["public/styles/pages/node-detail.css", "public/styles/pages/shell.css"],
+  shell: ["public/styles/pages/node-detail.css", "public/styles/pages/terminal.css", "public/styles/pages/shell.css"],
   terminal: ["public/styles/pages/terminal.css"],
   routes: ["public/styles/pages/routes.css"],
   metrics: ["public/styles/pages/metrics.css"],

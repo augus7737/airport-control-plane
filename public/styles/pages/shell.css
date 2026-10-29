@@ -68,17 +68,24 @@ body[data-page="shell"] #node-terminal.workspace {
 
 body[data-page="shell"] #node-terminal .aside-stack > .panel:first-child {
   position: sticky;
-  top: var(--sp-4);
+  /* 让开毛玻璃 sticky topbar（高约 53px），否则 aside 首卡顶进 topbar 底下（motion S6） */
+  top: 64px;
+}
+
+/* runtime 错误条（发送/轮询失败）保留原位，但槽位恒高：
+ * 消息出现/消失不再把定高终端卡推下 61px（motion S2）。
+ * 用户动作反馈已改 toast，这里只剩持续性错误。 */
+body[data-page="shell"] #node-terminal-message {
+  min-height: 56px;
 }
 
 body[data-page="shell"] .single-terminal-window {
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-2);
   height: clamp(360px, 62vh, 620px);
 }
 
 body[data-page="shell"] .single-terminal-window .terminal-screen {
   min-height: 0;
-  height: auto;
 }
 
 body[data-page="shell"] .single-terminal-window.shell-interactive {
@@ -86,12 +93,21 @@ body[data-page="shell"] .single-terminal-window.shell-interactive {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-body[data-page="shell"] .terminal-screen-xterm {
+/* FitAddon 度量宿主内容区、只扣减 .xterm 自身 padding 与滚动条
+ * （vendor addon-fit 算术）：内衬必须放在 .xterm 上，挂宿主上不被
+ * 扣减 → 列数虚高、右侧裁切，移动端 inline 宽还会撑破视口
+ * （visual S3 / ia F3）。height:auto|100% 之斗一并废除：黑岛
+ * flex 列（terminal.css 现随包）里宿主天然充满剩余高度。 */
+body[data-page="shell"] .terminal-screen.terminal-screen-xterm {
   display: none;
-  padding: var(--sp-3);
   min-height: 0;
-  height: 100%;
+  padding: 0;
   overflow: hidden;
+}
+
+body[data-page="shell"] .terminal-screen.terminal-screen-xterm .xterm {
+  padding: var(--sp-3);
+  max-width: 100%;
 }
 
 body[data-page="shell"] .single-terminal-window.shell-xterm-ready .terminal-screen-xterm {
@@ -106,15 +122,8 @@ body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-viewpor
   border-radius: 0 0 var(--r-lg) var(--r-lg);
 }
 
-body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm,
-body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-screen-rows {
-  height: 100%;
-}
-
-body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-screen,
-body[data-page="shell"] .single-terminal-window.shell-xterm-ready .xterm-helpers {
-  inset-inline: var(--sp-3) !important;
-}
+/* 原 inset-inline:!important（位移不缩宽、IME 层错位）与 .xterm-screen-rows
+ * （vendor DOM 里不存在该 class）两条已删（visual S4/S7）。 */
 
 @media (max-width: 980px) {
   body[data-page="shell"] .shell-page-head-main {
