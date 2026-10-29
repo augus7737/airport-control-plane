@@ -22,10 +22,31 @@
   background: var(--sidebar-bg);
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   backdrop-filter: saturate(180%) blur(24px);
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar-nav {
-  display: block;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.sidebar-nav-main {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sidebar-nav-footer {
+  flex: 0 0 auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-nav-footer .nav-group {
+  margin-top: 0;
 }
 
 .mobile-nav-toggle {

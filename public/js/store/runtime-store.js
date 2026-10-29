@@ -82,6 +82,7 @@ const runtimeStoreHooks = {
 };
 
 export const appState = {
+  operatorSession: null,
   nodes: [],
   tasks: [],
   probes: [],

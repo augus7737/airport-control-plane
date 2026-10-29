@@ -24,6 +24,7 @@ const pageStyles = {
   providers: ["public/styles/pages/providers.css"],
   "proxy-profiles": ["public/styles/pages/proxy-profiles.css"],
   releases: ["public/styles/pages/releases.css"],
+  settings: ["public/styles/pages/settings.css"],
   login: ["public/styles/pages/login.css"],
 };
 

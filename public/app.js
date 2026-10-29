@@ -159,6 +159,7 @@ import { createPageRenderRuntime } from "./js/pages/page-render-runtime.js";
 import { createProxyProfilesPageModule } from "./js/pages/proxy-profiles-page.js";
 import { createReleasesPageModule } from "./js/pages/releases-page.js";
 import { createRoutesPageModule } from "./js/pages/routes-page.js";
+import { createSettingsPageModule } from "./js/pages/settings-page.js";
 import { createSystemTemplatesPageModule } from "./js/pages/system-templates-page.js";
 import { createSystemUsersPageModule } from "./js/pages/system-users-page.js";
 import { createTerminalPageModule } from "./js/pages/terminal-page.js";
@@ -169,6 +170,7 @@ import { createNodeNavigationModule } from "./js/shared/node-navigation.js";
 import { createNodeShellRuntimeModule } from "./js/shell/node-shell-runtime.js";
 import {
   applyThemePreference,
+  setThemePreference,
   setupThemePreferenceControls,
 } from "./js/shared/theme-preference.js";
 
@@ -257,12 +259,12 @@ const pageMeta = {
     ],
   },
   "system-users": {
-    title: "系统用户",
-    subtitle: "集中维护 Linux 系统账号、SSH 公钥、sudo 权限和默认投放范围。",
+    title: "节点账号",
+    subtitle: "集中维护下发到节点的 Linux/SSH 账号、sudo 权限和默认投放范围。",
     actions: [
       { label: "查看运维终端", kind: "default", href: "/terminal.html" },
       { label: "批量下发", kind: "default", id: "focus-system-user-apply" },
-      { label: "新建系统用户", kind: "primary", id: "focus-system-user-form" },
+      { label: "新建节点账号", kind: "primary", id: "focus-system-user-form" },
     ],
   },
   "system-templates": {
@@ -297,6 +299,11 @@ const pageMeta = {
       { label: "返回节点清单", kind: "default", href: "/nodes.html" },
       { label: "手动录入节点", kind: "primary", id: "open-manual-modal" },
     ],
+  },
+  settings: {
+    title: "设置",
+    subtitle: "查看控制面账号、网页外观、访问地址和平台运行能力。",
+    actions: [],
   },
 };
 
@@ -595,6 +602,15 @@ const { renderSystemUsersPage, setupSystemUsersPage } = createSystemUsersPageMod
   updateSystemUser,
   windowRef: window,
 });
+const { renderSettingsPage, setupSettingsPage } = createSettingsPageModule({
+  appState,
+  documentRef: document,
+  escapeHtml,
+  getOperatorDisplayName,
+  platformSshStatusLabel,
+  setThemePreference,
+  windowRef: window,
+});
 const { renderSystemTemplatesPage, setupSystemTemplatesPage } = createSystemTemplatesPageModule({
   appState,
   applySystemTemplate,
@@ -821,10 +837,17 @@ const navGroups = [
   {
     label: "系统管理",
     items: [
-      { key: "system-users", label: "系统用户", href: "/system-users.html", icon: "user" },
+      { key: "system-users", label: "节点账号", href: "/system-users.html", icon: "user" },
       { key: "system-templates", label: "系统模板", href: "/system-templates.html", icon: "layers" },
       { key: "routes", label: "中转拓扑", href: "/routes.html", icon: "network" },
       { key: "providers", label: "云厂商", href: "/providers.html", icon: "cloud" },
+    ],
+  },
+  {
+    label: "",
+    footer: true,
+    items: [
+      { key: "settings", label: "设置", href: "/settings.html", icon: "settings" },
     ],
   },
 ];
@@ -891,6 +914,7 @@ pageRenderRuntime = createPageRenderRuntime({
   renderProxyProfilesPage,
   renderReleasesPage,
   renderRoutesPage,
+  renderSettingsPage,
   renderSystemTemplatesPage,
   renderSystemUsersPage,
   renderTasksPage,
@@ -911,6 +935,7 @@ pageRenderRuntime = createPageRenderRuntime({
   setupProxyProfilesPage,
   setupReleasesPage,
   setupRoutesPage,
+  setupSettingsPage,
   setupSystemTemplatesPage,
   setupSystemUsersPage,
   setupTasksPage,
@@ -995,6 +1020,8 @@ async function startApp() {
   if (session === null) {
     return;
   }
+
+  appState.operatorSession = session;
 
   try {
     await renderPage();

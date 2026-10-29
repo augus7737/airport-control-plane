@@ -86,6 +86,10 @@ export function createShellTemplateModule(dependencies) {
       "M19.5 11.4a3.6 3.6 0 0 1-.9 7.2",
       "M6.8 18.6h11.8",
     ],
+    settings: [
+      "M12 8.8a3.2 3.2 0 1 1 0 6.4a3.2 3.2 0 1 1 0-6.4",
+      "M19.4 13.5a7.9 7.9 0 0 0 0-3l2-1.5-2-3.4-2.5 1a8 8 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.7A8 8 0 0 0 7 6.6l-2.5-1-2 3.4 2 1.5a7.9 7.9 0 0 0 0 3l-2 1.5 2 3.4 2.5-1a8 8 0 0 0 2.6 1.5l.4 2.7h4l.4-2.7a8 8 0 0 0 2.6-1.5l2.5 1 2-3.4z",
+    ],
   };
 
   function renderNavIcon(name) {
@@ -98,12 +102,12 @@ export function createShellTemplateModule(dependencies) {
       .join("")}</svg>`;
   }
 
-  function renderNavGroups(activeKey) {
-    return navGroups
+  function renderNavGroups(activeKey, groups = navGroups) {
+    return groups
       .map(
         (group) => `
-        <div class="nav-group">
-          <div class="nav-label">${group.label}</div>
+        <div class="nav-group ${group.footer ? "nav-group-footer" : ""}">
+          ${group.label ? `<div class="nav-label">${group.label}</div>` : ""}
           <div class="nav-list">
             ${group.items
               .map(
@@ -124,7 +128,8 @@ export function createShellTemplateModule(dependencies) {
   }
 
   function shellTemplate(meta, activeKey) {
-    const navHtml = renderNavGroups(activeKey);
+    const navHtml = renderNavGroups(activeKey, navGroups.filter((group) => !group.footer));
+    const footerNavHtml = renderNavGroups(activeKey, navGroups.filter((group) => group.footer));
 
     const actionsHtml = meta.actions
       .map((action) => {
@@ -190,7 +195,8 @@ export function createShellTemplateModule(dependencies) {
           aria-expanded="false"
         >菜单</button>
         <nav class="sidebar-nav" id="sidebar-nav" aria-label="主导航">
-          ${navHtml}
+          <div class="sidebar-nav-main">${navHtml}</div>
+          <div class="sidebar-nav-footer">${footerNavHtml}</div>
         </nav>
       </aside>
       <main class="content">

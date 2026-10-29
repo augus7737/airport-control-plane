@@ -194,8 +194,8 @@ export function createSystemUsersPageModule(dependencies) {
     }
 
     const confirmed = await confirmDialog({
-      title: "删除系统用户",
-      message: `确认删除系统用户“${systemUser.name || systemUser.username || systemUser.id}”吗？`,
+      title: "删除节点账号",
+      message: `确认删除节点账号“${systemUser.name || systemUser.username || systemUser.id}”吗？`,
       danger: true,
     });
     if (!confirmed) {
@@ -209,7 +209,7 @@ export function createSystemUsersPageModule(dependencies) {
       }
       state.message = {
         type: "success",
-        text: `已删除系统用户：${systemUser.name || systemUser.username || systemUser.id}`,
+        text: `已删除节点账号：${systemUser.name || systemUser.username || systemUser.id}`,
       };
       state.applyDraft = {
         ...state.applyDraft,
@@ -220,7 +220,7 @@ export function createSystemUsersPageModule(dependencies) {
     } catch (error) {
       state.message = {
         type: "error",
-        text: error instanceof Error ? error.message : "删除系统用户失败",
+        text: error instanceof Error ? error.message : "删除节点账号失败",
       };
       renderCurrentContent();
     }
@@ -300,8 +300,8 @@ export function createSystemUsersPageModule(dependencies) {
           <td colspan="7">
             <div class="empty">${
               appState.systemUsers.length > 0
-                ? "当前筛选条件下没有匹配的系统用户。"
-                : "还没有系统用户。先建一个统一运维账号，再批量下发到节点。"
+                ? "当前筛选条件下没有匹配的节点账号。"
+                : "还没有节点账号。先建一个统一运维账号，再批量下发到节点。"
             }</div>
           </td>
         </tr>
@@ -314,7 +314,7 @@ export function createSystemUsersPageModule(dependencies) {
               <article class="ops-soft-item">
                 <div class="ops-soft-main">
                   <strong>${escapeHtml(release.title || release.id)}</strong>
-                  <span class="tiny">${escapeHtml(String(release.summary?.system_user_count || 0))} 个系统用户 · ${escapeHtml(renderApplyTargetSummary(release))}</span>
+                  <span class="tiny">${escapeHtml(String(release.summary?.system_user_count || 0))} 个节点账号 · ${escapeHtml(renderApplyTargetSummary(release))}</span>
                   <span class="tiny">${escapeHtml(
                     `${Number(release.summary?.apply_summary?.success || 0)} / ${Number(release.summary?.apply_summary?.total || 0)}`,
                   )} · ${formatDateTime(release.created_at)}</span>
@@ -331,11 +331,11 @@ export function createSystemUsersPageModule(dependencies) {
             `,
           )
           .join("")
-      : '<div class="empty">还没有系统用户下发记录。创建用户后就可以直接批量应用到节点。</div>';
+      : '<div class="empty">还没有节点账号下发记录。创建账号后就可以直接批量应用到节点。</div>';
 
     return `
       <section class="metrics-grid fade-up">
-        <article class="panel"><div class="panel-body"><div class="stat-label">系统用户</div><div class="stat-value">${appState.systemUsers.length}</div><div class="stat-foot">这层管理的是 Linux 系统账号，不是代理接入用户。</div></div></article>
+        <article class="panel"><div class="panel-body"><div class="stat-label">节点账号</div><div class="stat-value">${appState.systemUsers.length}</div><div class="stat-foot">这里管理节点内的 Linux/SSH 账号，不是网页登录管理员。</div></div></article>
         <article class="panel"><div class="panel-body"><div class="stat-label">当前启用</div><div class="stat-value">${activeCount}</div><div class="stat-foot">状态可直接参与批量下发的账号数。</div></div></article>
         <article class="panel"><div class="panel-body"><div class="stat-label">附带 sudo</div><div class="stat-value">${sudoCount}</div><div class="stat-foot">平台会按需补齐 sudo 并写入免密规则。</div></div></article>
         <article class="panel"><div class="panel-body"><div class="stat-label">已带密钥</div><div class="stat-value">${keyedCount}</div><div class="stat-foot">至少配置过一把 SSH 公钥的系统账号数。</div></div></article>
@@ -346,7 +346,7 @@ export function createSystemUsersPageModule(dependencies) {
           <div class="panel-body">
             <div class="panel-title">
               <div>
-                <h3>系统用户列表</h3>
+                <h3>节点账号列表</h3>
                 <p>统一维护 SSH 登录账号、附加组、sudo 和默认投放范围，避免每台节点手工建号。</p>
               </div>
               <div class="ops-toolbar">
@@ -354,14 +354,14 @@ export function createSystemUsersPageModule(dependencies) {
                   <label for="system-user-filter">筛选</label>
                   <input id="system-user-filter" value="${escapeHtml(state.filter)}" placeholder="名称 / 用户名 / 分组 / 备注" />
                 </div>
-                <button class="button" type="button" id="system-user-create-empty">新建空白系统用户</button>
+                <button class="button" type="button" id="system-user-create-empty">新建空白节点账号</button>
               </div>
             </div>
 
             <div class="table-shell">
               <table>
                 <thead>
-                  <tr><th>系统用户</th><th>账号</th><th>权限与分组</th><th>默认范围</th><th>状态</th><th>SSH</th><th>操作</th></tr>
+                  <tr><th>节点账号</th><th>账号</th><th>权限与分组</th><th>默认范围</th><th>状态</th><th>SSH</th><th>操作</th></tr>
                 </thead>
                 <tbody>${systemUserRows}</tbody>
               </table>
@@ -398,12 +398,12 @@ export function createSystemUsersPageModule(dependencies) {
                   : `
                     <div class="event-list">
                       <div class="event"><strong>先定义账号语义</strong><p>把统一运维账号、只读账号、临时应急账号拆开，不要把所有节点都混成一个 root 入口。</p></div>
-                      <div class="event"><strong>把默认范围提前建好</strong><p>把常用节点组和系统用户绑定，后续下发时就不用每次重新勾选。</p></div>
+                      <div class="event"><strong>把默认范围提前建好</strong><p>把常用节点组和节点账号绑定，后续下发时就不用每次重新勾选。</p></div>
                     </div>
                   `
               }
               <div class="ops-action-row">
-                <button class="button primary" type="button" id="focus-system-user-form">${selectedSystemUser ? "编辑当前用户" : "新建系统用户"}</button>
+                <button class="button primary" type="button" id="focus-system-user-form">${selectedSystemUser ? "编辑当前账号" : "新建节点账号"}</button>
                 <button class="button ghost" type="button" id="focus-system-user-apply">去批量下发</button>
               </div>
             </div>
@@ -428,7 +428,7 @@ export function createSystemUsersPageModule(dependencies) {
           <div class="panel-body">
             <div class="panel-title">
               <div>
-                <h3>${selectedSystemUser ? "编辑系统用户" : "新建系统用户"}</h3>
+                <h3>${selectedSystemUser ? "编辑节点账号" : "新建节点账号"}</h3>
                 <p>${selectedSystemUser ? "修改后可直接再次批量下发覆盖到节点。" : "建议先从统一运维账号开始，例如 vell。"} </p>
               </div>
               ${selectedSystemUser ? `<span class="pill mono">${escapeHtml(selectedSystemUser.id)}</span>` : ""}
@@ -508,7 +508,7 @@ export function createSystemUsersPageModule(dependencies) {
                 <textarea id="system-user-note" name="note" placeholder="记录账号用途、适用范围和风控说明。">${escapeHtml(draft.note)}</textarea>
               </div>
               <div class="ops-action-row">
-                <button class="button primary" type="submit">${selectedSystemUser ? "保存修改" : "创建系统用户"}</button>
+                <button class="button primary" type="submit">${selectedSystemUser ? "保存修改" : "创建节点账号"}</button>
                 <button class="button" type="button" id="system-user-form-reset">重置</button>
                 ${
                   selectedSystemUser
@@ -531,7 +531,7 @@ export function createSystemUsersPageModule(dependencies) {
             <div class="panel-title">
               <div>
                 <h3>批量下发</h3>
-                <p>把系统用户配置批量写到节点。未显式选择节点时，会回落到系统用户自身绑定的默认节点组。</p>
+                <p>把节点账号配置批量写到节点。未显式选择节点时，会回落到账号自身绑定的默认节点组。</p>
               </div>
             </div>
 
@@ -541,7 +541,7 @@ export function createSystemUsersPageModule(dependencies) {
                 <input id="system-user-apply-title" name="title" value="${escapeHtml(state.applyDraft.title)}" placeholder="例如：统一下发 vell 运维账号" />
               </div>
               <div class="field full">
-                <label>选择系统用户</label>
+                <label>选择节点账号</label>
                 <div class="ops-check-grid">
                   ${
                     appState.systemUsers.length
@@ -563,7 +563,7 @@ export function createSystemUsersPageModule(dependencies) {
                             `,
                           )
                           .join("")
-                      : '<div class="ops-empty-block">还没有系统用户，先在上方创建一个。</div>'
+                      : '<div class="ops-empty-block">还没有节点账号，先在上方创建一个。</div>'
                   }
                 </div>
               </div>
@@ -732,12 +732,12 @@ export function createSystemUsersPageModule(dependencies) {
       };
 
       if (!payload.name) {
-        showToast("请先填写系统用户名称。", { tone: "warn" });
+        showToast("请先填写节点账号名称。", { tone: "warn" });
         return;
       }
 
       if (!payload.username) {
-        showToast("请先填写系统用户名。", { tone: "warn" });
+        showToast("请先填写 Linux 用户名。", { tone: "warn" });
         return;
       }
 
@@ -754,7 +754,7 @@ export function createSystemUsersPageModule(dependencies) {
           : await createSystemUser(payload);
         state.message = {
           type: "success",
-          text: isEditing ? "系统用户已保存。" : "系统用户已创建。",
+          text: isEditing ? "节点账号已保存。" : "节点账号已创建。",
         };
         await refreshRuntimeData();
         if (result?.id) {
@@ -771,7 +771,7 @@ export function createSystemUsersPageModule(dependencies) {
       } catch (error) {
         state.message = {
           type: "error",
-          text: error instanceof Error ? error.message : "保存系统用户失败",
+          text: error instanceof Error ? error.message : "保存节点账号失败",
         };
         renderCurrentContent();
         scrollToForm();
@@ -779,7 +779,7 @@ export function createSystemUsersPageModule(dependencies) {
         if (submitButton) {
           delete submitButton.dataset.submitting;
           submitButton.disabled = false;
-          submitButton.textContent = isEditing ? "保存修改" : "创建系统用户";
+          submitButton.textContent = isEditing ? "保存修改" : "创建节点账号";
         }
       }
     });
@@ -834,7 +834,7 @@ export function createSystemUsersPageModule(dependencies) {
       };
 
       if (!payload.system_user_ids.length) {
-        showToast("请至少选择一个系统用户。", { tone: "warn" });
+        showToast("请至少选择一个节点账号。", { tone: "warn" });
         return;
       }
 
@@ -849,8 +849,8 @@ export function createSystemUsersPageModule(dependencies) {
         state.applyMessage = {
           type: "success",
           text: result?.operation?.id
-            ? `系统用户已开始下发，执行回显 ID：${result.operation.id}`
-            : "系统用户下发任务已创建。",
+            ? `节点账号已开始下发，执行回显 ID：${result.operation.id}`
+            : "节点账号下发任务已创建。",
         };
         state.applyDraft = {
           ...createEmptyApplyDraft(),
@@ -862,7 +862,7 @@ export function createSystemUsersPageModule(dependencies) {
       } catch (error) {
         state.applyMessage = {
           type: "error",
-          text: error instanceof Error ? error.message : "系统用户下发失败",
+          text: error instanceof Error ? error.message : "节点账号下发失败",
         };
         renderCurrentContent();
         scrollToApply();

@@ -16,6 +16,7 @@ export function createPageRenderRuntime({
   renderProxyProfilesPage,
   renderReleasesPage,
   renderRoutesPage,
+  renderSettingsPage,
   renderSystemTemplatesPage,
   renderSystemUsersPage,
   renderTasksPage,
@@ -35,6 +36,7 @@ export function createPageRenderRuntime({
   setupProxyProfilesPage,
   setupReleasesPage,
   setupRoutesPage,
+  setupSettingsPage,
   setupHoverPanels,
   setupSystemTemplatesPage,
   setupSystemUsersPage,
@@ -90,6 +92,8 @@ export function createPageRenderRuntime({
       pageContent.innerHTML = renderProvidersPage();
     } else if (page === "routes") {
       pageContent.innerHTML = renderRoutesPage(appState.nodes);
+    } else if (page === "settings") {
+      pageContent.innerHTML = renderSettingsPage();
     }
 
     setupNodesFilters();
@@ -102,6 +106,7 @@ export function createPageRenderRuntime({
     setupTokensPage();
     setupAccessUsersPage();
     setupSystemUsersPage();
+    setupSettingsPage();
     setupSystemTemplatesPage();
     setupProxyProfilesPage();
     setupReleasesPage();

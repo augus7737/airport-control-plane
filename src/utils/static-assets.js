@@ -13,6 +13,7 @@ const PAGE_ALIASES = new Map([
   ["/routes", "/routes.html"],
   ["/access-users", "/access-users.html"],
   ["/system-users", "/system-users.html"],
+  ["/settings", "/settings.html"],
   ["/system-templates", "/system-templates.html"],
   ["/proxy-profiles", "/proxy-profiles.html"],
   ["/releases", "/releases.html"],
@@ -21,8 +22,6 @@ const PAGE_ALIASES = new Map([
   ["/metrics", "/metrics.html"],
   ["/topology", "/routes.html"],
   ["/topology.html", "/routes.html"],
-  ["/settings", "/providers.html"],
-  ["/settings.html", "/providers.html"],
 ]);
 
 export async function serveStaticFile(reply, filePath, contentType, deps = {}) {
