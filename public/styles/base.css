@@ -2,6 +2,12 @@
   box-sizing: border-box;
 }
 
+/* hidden 属性必须赢过作者级 display（组件类如 .button/.location-suggestion-panel
+ * 一旦声明 display，UA 的 [hidden] 规则就被覆盖，空壳组件会浮在页面上） */
+[hidden] {
+  display: none !important;
+}
+
 html {
   color-scheme: dark;
 }
