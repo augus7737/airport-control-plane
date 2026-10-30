@@ -705,7 +705,7 @@ body[data-page="overview"] .list-table td {
 }
 
 /* 901-1000：右列只剩 ~655，巡检心跳去掉「下轮」字样只留时刻 */
-@media (max-width: 1000px) and (min-width: 901px) {
+@media (max-width: 1060px) and (min-width: 901px) {
   body[data-page="overview"] .heart-probe .probe-next-label {
     display: none;
   }
