@@ -1306,6 +1306,13 @@ a.compact-action-item:active {
     overflow: visible;
   }
 
+  /* 品牌条已 sticky(top:0,z100)；顶栏若也 sticky(top:0,z40) 会在滚动时滑到品牌条
+     底下，半透明玻璃直接「字压字」（2026-10-30 重叠事故）。≤900 顶栏随页面滚动，
+     需要动作时回到页首——驾驶舱页本来就有自动轮询，不依赖粘性刷新。 */
+  .topbar {
+    position: static;
+  }
+
   .sidebar .brand {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;

@@ -177,7 +177,7 @@ export function createOverviewPageRenderer({
     return `
       <div class="cockpit-fleet" id="cockpit-fleet-slot">${renderFleetArea(nodes)}</div>
       <div class="cockpit-hearts">
-        <span class="heart heart-service"><i class="heart-dot" id="cockpit-ping" aria-hidden="true"></i><span id="service-state">在线</span></span>
+        <span class="heart heart-service"><i class="heart-dot" id="cockpit-ping" aria-hidden="true"></i><span class="heart-label">控制面</span> <span id="service-state">在线</span></span>
         <span class="heart heart-probe" id="hh-probe-slot">${renderProbeHeart()}</span>
         <span class="heart heart-tasks" id="hh-tasks-slot">${renderTasksHeart()}</span>
         <span class="heart heart-stamp">更新于 <span id="data-updated-at">—</span></span>

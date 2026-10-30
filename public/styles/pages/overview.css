@@ -495,9 +495,16 @@ body[data-page="overview"] .cockpit-event-row.is-failed .ev-type {
 }
 
 /* ============ C/D/E kv 面板（替代大卡） ============ */
-body[data-page="overview"] .cockpit-kv {
+/* display:grid 只能上在 article 上：给 <details> 本体设 display 会压过 UA 的
+   「闭合隐藏」（作者表永远赢 UA 表），闭合内容照样布局→叠到下方面板上（重叠事故）。 */
+body[data-page="overview"] article.cockpit-kv {
   display: grid;
   gap: var(--sp-1);
+}
+
+/* 保险丝：即便将来又有规则碰到 details 子级，闭合态一律不渲染。 */
+body[data-page="overview"] details.cockpit-kv:not([open]) > .cockpit-kv-body {
+  display: none;
 }
 
 body[data-page="overview"] .cockpit-kv details {

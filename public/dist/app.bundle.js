@@ -1283,7 +1283,7 @@ ${I}`}function E(g=null,w={}){let C=_(),I=o(),m=S(g),v=w.compact?"bootstrap-comm
     `}function A(){let te=typeof T=="function"?T()||{}:{},Q=!!te.enabled,ie=!!te.running,oe=Q?ie?"\u8FD0\u884C\u4E2D":"\u5F85\u673A":"\u5DF2\u5173\u95ED",de=Q?ie?"\u672C\u8F6E\u8FDB\u884C\u4E2D":te.next_run_at?re(te.next_run_at):"\u7B49\u5F85\u8C03\u5EA6":"\u2014";return{stateLabel:oe,nextLabel:de}}function B(){return(Array.isArray(E?.())?E():[]).filter(Q=>["new","queued","running"].includes(String(Q.status||"new").toLowerCase())).length}function z(){let te=A();return`\u5DE1\u68C0 <b>${te.stateLabel}</b>${te.stateLabel==="\u5DF2\u5173\u95ED"?"":` \xB7 <span class="probe-next-label">\u4E0B\u8F6E</span> <b>${te.nextLabel}</b>`}`}function R(){return`\u4EFB\u52A1 <b>${B()}</b> \u5728\u9014 <span class="tiny">\uFF08\u672C\u673A\u6240\u89C1\uFF09</span>`}function H(te){return`
       <div class="cockpit-fleet" id="cockpit-fleet-slot">${h(te)}</div>
       <div class="cockpit-hearts">
-        <span class="heart heart-service"><i class="heart-dot" id="cockpit-ping" aria-hidden="true"></i><span id="service-state">\u5728\u7EBF</span></span>
+        <span class="heart heart-service"><i class="heart-dot" id="cockpit-ping" aria-hidden="true"></i><span class="heart-label">\u63A7\u5236\u9762</span> <span id="service-state">\u5728\u7EBF</span></span>
         <span class="heart heart-probe" id="hh-probe-slot">${z()}</span>
         <span class="heart heart-tasks" id="hh-tasks-slot">${R()}</span>
         <span class="heart heart-stamp">\u66F4\u65B0\u4E8E <span id="data-updated-at">\u2014</span></span>
