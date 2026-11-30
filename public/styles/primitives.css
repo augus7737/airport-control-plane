@@ -437,6 +437,18 @@ tbody tr:last-child td {
   color: var(--text);
 }
 
+/* 行内危险动作（删除）：常态静默红字，hover/焦点转红底，呼应 node-row-menu-item.danger */
+.table-action-danger {
+  color: var(--red);
+}
+
+.table-action-danger:hover,
+.table-action-danger:focus-visible {
+  border-color: var(--tint-danger-line);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
 .node-row-menu {
   position: relative;
 }

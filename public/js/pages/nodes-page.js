@@ -262,7 +262,7 @@ export function createNodesPageModule(dependencies) {
           </div>
           ${
             filteredNodes.length > 0
-              ? nodeTable(filteredNodes, { variant: "ledger" })
+              ? nodeTable(filteredNodes, { variant: "ledger", allowDelete: true })
               : `<div class="empty">${
                   nodes.length > 0
                     ? "当前筛选条件下没有匹配节点，试试清空筛选条件。"

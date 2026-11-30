@@ -295,6 +295,11 @@ export function createNodeTableCellsModule(dependencies = {}) {
       <div class="table-actions node-table-actions">
         <a class="table-action-primary table-action-shell" href="${nodeShellHref(node.id)}">打开终端</a>
         <a class="table-action-inline" href="${nodeDetailHref(node.id)}">查看详情</a>
+        ${
+          options.allowDelete
+            ? `<button class="table-action-pill table-action-danger" type="button" data-delete-node="${escapeHtml(node.id)}">删除</button>`
+            : ""
+        }
       </div>
     `;
   }
@@ -336,7 +341,7 @@ export function createNodeTableCellsModule(dependencies = {}) {
                 <td>${renderPublicIpCell(node)}</td>
                 <td>${renderNodeConfigurationCell(node)}</td>
                 <td>${renderNodeAssetCell(node, { compact: true })}</td>
-                <td>${renderNodeTableActions(node, { variant })}</td>
+                <td>${renderNodeTableActions(node, { variant, allowDelete: options.allowDelete })}</td>
               </tr>
             `
             : `
@@ -345,7 +350,7 @@ export function createNodeTableCellsModule(dependencies = {}) {
                 <td>${renderNodeStatusCell(node)}</td>
                 <td>${renderNodePlacementCell(node)}</td>
                 <td>${renderNodeAssetCell(node)}</td>
-                <td>${renderNodeTableActions(node, { variant })}</td>
+                <td>${renderNodeTableActions(node, { variant, allowDelete: options.allowDelete })}</td>
               </tr>
             `,
       )
