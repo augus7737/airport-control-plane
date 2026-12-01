@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 
@@ -71,6 +71,23 @@ const outputs = [
   "public/dist/login.bundle.js",
   ...Object.keys(pageStyles).map((page) => `public/dist/styles/${page}.css`),
 ];
+
+// 性能批（2026-12-01）：vendor 也预压缩。routes 首屏的大头是
+// echarts.min.js 1.1MB + world.json 1MB 裸传；伺服层（servePublicAsset）本来就认 .gz 兄弟文件。
+async function collectVendorFiles(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) {
+      found.push(...(await collectVendorFiles(full)));
+    } else if (/\.(js|json|css)$/.test(entry.name)) {
+      found.push(full);
+    }
+  }
+  return found;
+}
+outputs.push(...(await collectVendorFiles("public/vendor")));
+
 for (const output of outputs) {
   const source = await readFile(output);
   await writeFile(`${output}.gz`, gzipSync(source, { level: 9 }));

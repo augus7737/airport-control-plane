@@ -3753,6 +3753,7 @@ const server = createServer(createSafeRequestHandler(async (request, reply) => {
       readFile,
       stat,
       acceptEncoding: request.headers["accept-encoding"],
+      ifNoneMatch: request.method === "GET" ? request.headers["if-none-match"] : undefined,
       textResponse:
         request.method === "HEAD"
           ? (headReply, statusCode, contentType) => {

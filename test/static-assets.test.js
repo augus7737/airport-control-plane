@@ -47,6 +47,29 @@ test("static assets are served with no-cache so UI edits show up on reload", asy
   assert.equal(reply.body, "body-of:/public/styles/app.css");
 });
 
+test("static assets carry a content ETag and answer If-None-Match with 304", async () => {
+  const first = createReply();
+  assert.equal(await serveStaticFile(first, "/public/styles/app.css", "text/css", deps), true);
+  const etag = first.getHeader("etag");
+  assert.ok(/^"[0-9a-f]{20}"$/.test(etag), `etag shape: ${etag}`);
+
+  const revalidated = createReply();
+  assert.equal(
+    await serveStaticFile(revalidated, "/public/styles/app.css", "text/css", { ...deps, ifNoneMatch: etag }),
+    true,
+  );
+  assert.equal(revalidated.statusCode, 304);
+  assert.equal(revalidated.body, undefined);
+
+  const changed = {
+    ...deps,
+    readFile: async (filePath) => `changed-body:${filePath}`,
+  };
+  const second = createReply();
+  assert.equal(await serveStaticFile(second, "/public/styles/app.css", "text/css", changed), true);
+  assert.notEqual(second.getHeader("etag"), etag);
+});
+
 test("static asset serving still reports missing files as not served", async () => {
   const reply = createReply();
   const missingDeps = {
