@@ -136,7 +136,9 @@ body[data-page="routes"] .routes-map-panel .panel-body {
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
   border: 1px solid var(--terminal-line);
-  background: color-mix(in srgb, var(--bg-elevated) 76%, transparent);
+  /* 缺陷修复：文字是恒浅 --terminal-text（岛设计意图），底色却用了主题档 --bg-elevated——
+     浅色主题白底+浅字 1.25:1。底色改随岛（--code-bg 恒深），两主题 frosted 效果一致。 */
+  background: color-mix(in srgb, var(--code-bg) 78%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
   color: var(--terminal-text);
   box-shadow: var(--shadow-md);
@@ -460,7 +462,8 @@ body[data-page="routes"] .country-list-rank {
   padding: 0 var(--sp-3);
   border-radius: var(--r-pill);
   background: var(--surface-control-strong);
-  color: var(--muted);
+  /* AA 批：同 overview 族，muted 压 control-strong 不达标 */
+  color: var(--text);
   font-size: var(--fs-1);
   font-weight: 600;
 }
