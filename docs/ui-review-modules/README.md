@@ -24,6 +24,9 @@
 | 13 | 登录 | /login.html | ⏳ |
 
 跨模块挂账（上轮遗留，修到相关模块时顺带处理或全局处理）：
+- **性能（2026-12-01 首屏实测批，9e4df6a+9cc8978 已上线）**：routes 页 COLD 3848KB→880KB、再访 3047KB→78KB。三刀：
+  vendor 预压缩（echarts 1.1MB→363KB、world.json 1MB→281KB）+ 静态 ETag/304（no-cache 语义不变）+ API JSON 统一 gzip/紧凑序列化（probes 2.6MB→~90KB）；echarts 改 defer。计量器=scratch/net-measure.mjs。
+  剩余候选（未做）：echarts 按页拆分/精简 world.json 精度、F1 弹窗懒挂载。
 - **优先级（2026-10-30 用户拍板）：手机版不着急，先把电脑版（≥1024）搞定。**
   各模块的手机档细节（390 阶梯、strip 手机折行、抽屉手感等）一律挂账到桌面全线验收后再回头。
   驾驶舱手机档已知待办：strip 93px 两行排的高矮节奏、390 任务心跳被隐藏后的信息补偿、火情行 40px 换行节奏。
