@@ -8,11 +8,11 @@
 |---|------|------|------|
 | 0a | 运维终端 | /terminal.html | ✅ 已修（5936535） |
 | 0b | 节点终端 | /shell.html | ✅ 已修（040c7f9，三方会审） |
-| 0c | 全局基线 | base/tokens/顶栏毛玻璃 | ✅ 前轮已修（8016016 等）；壳层税 P0 已修（45e463a：topbar 芯片≤4、ops metrics 卡压一行、badge fit-content）；login 对比度已修（2d780b0：kicker/eyebrow 删、按钮底色加深、图标 --info-text，AA 实算 ALL-PASS）。**遗留：浅色主题 --accent 白底 4.02:1 全站 AA 欠账（节点页 35+ 处），属品牌色 token 级改动，待用户拍板** |
-| 1 | 总览 | /overview.html | 🚧 二轮「驾驶舱」会审实施完成，待用户验收（一轮 7a15122） |
+| 0c | 全局基线 | base/tokens/顶栏毛玻璃 | ✅ 前轮已修（8016016 等）；壳层税 P0 已修（45e463a）；login 对比度已修（2d780b0）；**AA token 合规批已修（d243d9a：新增 --accent-text 角色档、浅色 --accent→#0062cc、primary 底色加深、danger/warning/success/muted 文本档收紧；8 页×双主题运行时 AA 实算 0 fail）** |
+| 1 | 总览 | /overview.html | 🚧 二轮「驾驶舱」会审实施完成；「节点预览」重复表已删（e95cd5f 去重批），三方会审未跑 |
 | 2 | 节点列表 | /nodes.html | 🚧 P0 密度批已修（45e463a：删 hero/台账重复标题带、筛选一行化+状态维度、「更多」抽屉、动作一行+⋯；实测 1440 表头 560→375、行高 105→74、首屏 2.9→7 行），三方会审仍未跑 |
 | 3 | 节点详情 | /node.html?id=… | 🚧 P1 口径已修（396f257：gauge「99d」假上限→统一「X 天」），三方会审未跑 |
-| 4 | 线路路由 | /routes.html | ⏳ |
+| 4 | 线路路由 | /routes.html | 🚧 P1 已修（e95cd5f：经中转/直连双表合并为一张全宽台账，7d7de19：地图浮层恒浅字配了主题白底 1.25:1→底色随岛；双主题 AA 0 fail），三方会审未跑 |
 | 5 | 指标 | /metrics.html | ⏳ |
 | 6 | 任务 | /tasks.html | ⏳ |
 | 7 | 令牌 | /tokens.html | 🚧 P1 已修（396f257：8 列台账→6 列「使用轨迹」合并，min-width 980→660，实测不再横滚） |
