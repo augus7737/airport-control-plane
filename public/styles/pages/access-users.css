@@ -740,7 +740,8 @@ body[data-page="proxy-profiles"] .aside-stack {
 }
 
 body[data-page="access-users"] .table-shell table {
-  min-width: 860px;
+  /* 会审 P1：860 是为旧 7 列自由布局调的，改 fixed+colgroup 后按列内收 */
+  min-width: 620px;
 }
 
 body[data-page="access-users"] .table-shell {
@@ -861,4 +862,24 @@ body[data-page="system-users"] .checkbox-row input {
   body[data-page="access-users"] .metrics-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* 会审 P1 缺陷群：7 列台账此前受全局 min-width:1080 约束，凭证/操作列溢出裁切。
+   改 fixed+colgroup（与 JS 同步），min-width 收到列内适配值，长值省略号+title 兜底。 */
+body[data-page="access-users"] .access-user-ledger {
+  table-layout: fixed;
+  min-width: 620px;
+}
+
+body[data-page="access-users"] .access-user-ledger .mono,
+body[data-page="access-users"] .access-user-ledger .node-id {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="access-users"] .access-user-ledger .ops-table-actions {
+  flex-wrap: wrap;
+  gap: var(--sp-1);
 }

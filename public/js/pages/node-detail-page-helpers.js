@@ -78,18 +78,18 @@ export function buildExpiryGauge(expiryDays, expiryNote) {
     return { value: "过期", percent: 100, tone: "red", foot: expiryNote };
   }
   if (expiryDays <= 7) {
-    return { value: `${expiryDays}d`, percent: 100, tone: "red", foot: expiryNote };
+    return { value: `${expiryDays} 天`, percent: 100, tone: "red", foot: expiryNote };
   }
   if (expiryDays <= 30) {
     return {
-      value: `${expiryDays}d`,
+      value: `${expiryDays} 天`,
       percent: normalizePercent((expiryDays / 30) * 100, 42),
       tone: "yellow",
       foot: expiryNote,
     };
   }
   return {
-    value: `${Math.min(expiryDays, 99)}d`,
+    value: `${expiryDays} 天`,
     percent: normalizePercent((Math.min(expiryDays, 90) / 90) * 100, 100),
     tone: "green",
     foot: expiryNote,

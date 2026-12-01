@@ -978,6 +978,12 @@ export function createAccessUsersPageModule(dependencies) {
                   userCost.problems?.[0] || "待发布",
                 )
               : "待发布";
+            // 会审 P1：无成功发布时 formatCurrencyTotals 回落 problems 长句，
+            // 一句话塞爆台账格（行高 197）。台账只显示短口径，完整解释在成本页。
+            const costInLedger =
+              userCost && Object.keys(userCost.estimated_totals_by_currency || {}).length > 0
+                ? costLabel
+                : "待发布";
             return `
               <tr
                 class="${state.selectedId === user.id ? "is-selected" : ""}"
@@ -992,7 +998,7 @@ export function createAccessUsersPageModule(dependencies) {
                 <td>
                   <div class="ops-inline-meta">
                     <strong>${escapeHtml(getProfileName(user.profile_id))}</strong>
-                    <span class="tiny">协议 ${escapeHtml(String(user.protocol || "vless").toUpperCase())} · 估算 ${escapeHtml(costLabel)}</span>
+                    <span class="tiny">协议 ${escapeHtml(String(user.protocol || "vless").toUpperCase())} · 估算 ${escapeHtml(costInLedger)}</span>
                   </div>
                 </td>
                 <td>${renderUserGroupSummary(user.node_group_ids)}</td>
@@ -1067,7 +1073,16 @@ export function createAccessUsersPageModule(dependencies) {
               </div>
             </div>
             <div class="table-shell">
-              <table>
+              <table class="access-user-ledger">
+                <colgroup>
+                  <col style="width:17%">
+                  <col style="width:15%">
+                  <col style="width:12%">
+                  <col style="width:9%">
+                  <col style="width:13%">
+                  <col style="width:14%">
+                  <col style="width:20%">
+                </colgroup>
                 <thead>
                   <tr><th>用户</th><th>协议模板</th><th>节点范围</th><th>状态</th><th>到期</th><th>凭证</th><th>操作</th></tr>
                 </thead>

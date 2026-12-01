@@ -54,12 +54,8 @@ body[data-page="login"] {
   height: 28px;
 }
 
-.login-kicker {
-  margin: 0 0 var(--sp-2);
-  color: var(--accent);
-  font-size: var(--fs-1);
-  font-weight: 600;
-}
+/* 会审 P1：原「Authorized Access」kicker 删除——标题上方 eyebrow 为设计系统禁令，
+   且 accent 12px 文本对深色卡仅 3.8:1（AA 不过）。 */
 
 .login-brand h1,
 .login-panel-head h2 {
@@ -181,7 +177,9 @@ body[data-page="login"] .login-submit {
   margin-top: var(--sp-1);
   border: 0;
   border-radius: var(--r-md);
-  background: var(--accent);
+  /* 会审 P1：白字压 --accent 只有 3.6:1（AA 不过）。登录按钮专用加深 22%，
+     两主题下白/近白文字均 ≥5:1；hover 回到原 accent 作交互反馈。 */
+  background: color-mix(in srgb, var(--accent) 78%, #000);
   box-shadow: none;
   font-size: var(--fs-3);
   font-weight: 600;

@@ -28,7 +28,9 @@ body[data-page="tokens"] .tokens-workspace .aside-stack > .panel:first-child {
 }
 
 body[data-page="tokens"] .tokens-table-shell table {
-  min-width: 980px;
+  /* 会审 P1：980 让 8 列台账在左列里必出横向滚动；680 又让表头一字一行。
+     6 列方案后 660 即可容纳。 */
+  min-width: 660px;
   table-layout: fixed;
 }
 
@@ -81,4 +83,17 @@ body[data-page="tokens"] .detail-kv {
   body[data-page="tokens"] .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* 会审 P1 缺陷群：长值换行兜底（token id 不再撑破窄列）；
+   布局参数单一主人=上方 .tokens-table-shell table */
+body[data-page="tokens"] .tokens-ledger td {
+  overflow-wrap: anywhere;
+}
+
+body[data-page="tokens"] .tokens-ledger .token-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  align-items: center;
 }

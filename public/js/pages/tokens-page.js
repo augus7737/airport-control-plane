@@ -54,15 +54,14 @@ export function createTokensPageModule(dependencies) {
               </div>
             </td>
             <td><span class="${statusClassName(effectiveStatus)}">${statusText(effectiveStatus)}</span></td>
-            <td>${formatTokenUsage(token)}</td>
-            <td>${formatDate(token.expires_at)}</td>
             <td>
               <div class="ops-inline-meta">
-                <strong>${token.last_used_at ? formatRelativeTime(token.last_used_at) : "未使用"}</strong>
+                <strong>${formatTokenUsage(token)}</strong>
+                <span class="tiny">${token.last_used_at ? `最近 ${escapeHtml(formatRelativeTime(token.last_used_at))}` : "未使用"}</span>
                 ${token.last_used_node_id ? `<span class="tiny mono">${escapeHtml(token.last_used_node_id)}</span>` : ""}
               </div>
             </td>
-            <td>${token.created_at ? formatRelativeTime(token.created_at) : "-"}</td>
+            <td>${formatDate(token.expires_at)}</td>
             <td>${escapeHtml(token.note || "-")}</td>
             <td>
               <div class="token-actions">
@@ -80,7 +79,7 @@ export function createTokensPageModule(dependencies) {
         }).join("")
       : `
       <tr>
-        <td colspan="8">
+        <td colspan="6">
           <div class="empty">当前还没有注册令牌。先创建一条，再把纳管命令发到新机器。</div>
         </td>
       </tr>
@@ -98,19 +97,17 @@ export function createTokensPageModule(dependencies) {
           <div class="panel-body">
             <div class="panel-title"><div><h3>令牌列表</h3><p>把入口凭证的用途、状态和使用轨迹收在一起，避免“谁在随便注册节点”这件事失控。</p></div></div>
             <div class="table-shell tokens-table-shell">
-              <table>
+              <table class="tokens-ledger">
                 <colgroup>
-                  <col style="width:17%">
-                  <col style="width:10%">
+                  <col style="width:19%">
                   <col style="width:9%">
-                  <col style="width:11%">
+                  <col style="width:20%">
                   <col style="width:13%">
-                  <col style="width:10%">
-                  <col style="width:13%">
-                  <col style="width:17%">
+                  <col style="width:16%">
+                  <col style="width:23%">
                 </colgroup>
                 <thead>
-                  <tr><th>用途 / 范围</th><th>状态</th><th>已使用</th><th>到期时间</th><th>最近使用</th><th>创建时间</th><th>备注</th><th>操作</th></tr>
+                  <tr><th>用途 / 范围</th><th>状态</th><th>使用轨迹</th><th>到期时间</th><th>备注</th><th>操作</th></tr>
                 </thead>
                 <tbody>${rows}</tbody>
               </table>
