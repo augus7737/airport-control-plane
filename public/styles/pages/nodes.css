@@ -493,7 +493,8 @@ body[data-page="nodes"] .table-action-pill {
 body[data-page="nodes"] .table-action-primary {
   border-color: var(--line);
   background: var(--surface-card);
-  color: var(--cyan);
+  /* AA 批：--cyan 历史当文字色用，文字一律走角色档 --accent-text */
+  color: var(--accent-text);
   box-shadow: none;
 }
 
@@ -505,7 +506,7 @@ body[data-page="nodes"] .table-action-inline {
 
 body[data-page="nodes"] .table-action-inline:hover,
 body[data-page="nodes"] .table-action-inline:focus-visible {
-  color: var(--cyan);
+  color: var(--accent-text);
 }
 
 body[data-page="nodes"] .table-action-shell::before {
@@ -527,7 +528,7 @@ body[data-page="nodes"] .table-action-primary:hover,
 body[data-page="nodes"] .table-action-primary:focus-visible {
   border-color: var(--line-strong);
   background: var(--surface-card);
-  color: var(--cyan);
+  color: var(--accent-text);
   box-shadow: none;
 }
 

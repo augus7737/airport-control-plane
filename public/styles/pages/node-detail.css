@@ -120,7 +120,8 @@ body[data-page="node-detail"] .aside-stack {
 }
 
 .node-detail-danger-button {
-  color: var(--red);
+  /* AA 批：--red 是图形档，文字走 danger-text（light 3.55→≥5.9） */
+  color: var(--danger-text);
   border-color: color-mix(in srgb, var(--red) 24%, transparent);
   background: var(--surface-card);
 }
@@ -382,7 +383,7 @@ body[data-page="node-detail"] .kv-row {
 }
 
 .node-detail-overview-brief span {
-  color: var(--cyan);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
   letter-spacing: 0;
@@ -506,7 +507,7 @@ body[data-page="node-detail"] .kv-row {
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--cyan-soft);
-  color: var(--cyan);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
   letter-spacing: 0;
@@ -622,7 +623,7 @@ body[data-page="node-detail"] .node-detail-side .event p {
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--cyan-soft);
-  color: var(--cyan);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
   letter-spacing: 0;

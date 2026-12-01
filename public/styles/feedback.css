@@ -44,7 +44,7 @@
 }
 
 .nav-item.active .nav-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nav-text {
@@ -324,7 +324,7 @@
 }
 
 .fb-confirm-primary {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -355,7 +355,7 @@
 
 .fb-prompt-input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 

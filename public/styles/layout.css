@@ -75,7 +75,7 @@ button.mobile-nav-toggle {
 .brand-mark svg {
   width: 24px;
   height: 24px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .brand h1,
@@ -302,7 +302,7 @@ button.mobile-nav-toggle {
 }
 
 .provider-pill {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* 按钮：高 36、--r-md；hover 微升；:active scale(0.96) spring（§5.1/§6） */
@@ -328,8 +328,9 @@ button.mobile-nav-toggle {
 
 .button.primary {
   border-color: transparent;
-  background: var(--accent);
-  /* 固定白：accent 实底上的白字；tokens.css 尚无 --on-accent，已上报 lead */
+  /* AA 批：accent 实底+白字在深色主题 3.65:1。底色加深 22%（两主题白字 ≥5.2:1），
+     hover 的 brightness(1.08) 仍提供交互反馈。 */
+  background: color-mix(in srgb, var(--accent) 78%, #000);
   color: var(--on-accent);
 }
 
@@ -344,7 +345,7 @@ button.mobile-nav-toggle {
   border-color: transparent;
   border-radius: var(--r-pill);
   background: var(--surface-control);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
 }
@@ -387,7 +388,7 @@ button.mobile-nav-toggle {
 }
 
 .button.quiet:visited {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* 禁用统一 opacity 0.4（§6），不再逐变体配色 */
@@ -409,7 +410,7 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   background: var(--surface-control);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
 }
@@ -422,7 +423,8 @@ button:disabled {
 }
 
 .session-indicator[data-auth-state="authenticated"] {
-  color: var(--green);
+  /* AA 批：状态绿点保留 --green（图形 3:1 达标），文字角色换 --success-text（2.2→≥4.5） */
+  color: var(--success-text);
 }
 
 .session-indicator[data-auth-state="authenticated"] .session-indicator-dot {
@@ -498,7 +500,7 @@ button:disabled {
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
 }
@@ -589,6 +591,8 @@ code,
   display: grid;
   gap: var(--sp-1);
   min-width: 0;
+  /* AA 批：步骤标签继承 muted 在 hero wash 底 4.41；升为正文档 */
+  color: var(--text);
 }
 
 .bootstrap-command-step-head {
@@ -696,7 +700,7 @@ code,
   height: 30px;
   border-radius: 50%;
   border: 3px solid color-mix(in srgb, var(--accent) 16%, transparent);
-  border-top-color: var(--accent);
+  border-top-color: var(--accent-text);
   /* 720ms 为旋转节奏，非过渡时长，不在 --t-* 标度内 */
   animation: pageLoadingSpin 720ms linear infinite;
 }

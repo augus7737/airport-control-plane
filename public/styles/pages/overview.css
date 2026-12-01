@@ -293,7 +293,7 @@ body[data-page="overview"] .table-action-inline {
 
 body[data-page="overview"] .table-action-inline:hover,
 body[data-page="overview"] .table-action-inline:focus-visible {
-  color: var(--cyan);
+  color: var(--accent-text);
 }
 
 body[data-page="overview"] .table-action-inline:active {
@@ -420,7 +420,9 @@ body[data-page="overview"] .overview-issue-pill.blue {
 /* 「上次确认」不上色（BV13：红已经 pill 一次，二红打架） */
 body[data-page="overview"] .alert-ack {
   flex: none;
-  color: var(--muted);
+  /* AA 批：动作性小链接在彩色 alert 行上 accent 档仍 4.44；升正文档，
+     同排另有「去处理」按钮承载主行动，语义不丢 */
+  color: var(--text);
   font-size: var(--fs-1);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -609,7 +611,8 @@ body[data-page="overview"] .country-list-rank {
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--muted) 14%, transparent);
-  color: var(--muted);
+  /* AA 批：muted 字压 muted 底不达标；排名片文字升为正文档 */
+  color: var(--text);
   font-size: var(--fs-1);
   font-weight: 600;
 }

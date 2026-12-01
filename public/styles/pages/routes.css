@@ -26,7 +26,7 @@ body[data-page="routes"] .routes-map-panel .panel-body {
 }
 
 .route-map-kicker {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--fs-1);
   font-weight: 600;
 }

@@ -36,6 +36,9 @@
 
   /* 强调与状态（Apple system colors, dark） */
   --accent: #0a84ff;
+  /* 文本角色专用档（2026-12-01 AA 实算）：--accent 在深色面板上作文字只有 3.8:1；
+     填充仍用 --accent（配白字由 .button.primary 加深解决），文字用本档 ≥5.3:1。 */
+  --accent-text: #5cb0ff;
   --accent-soft: rgba(10, 132, 255, 0.16);
   --cyan: #0a84ff;
   --cyan-soft: rgba(10, 132, 255, 0.16);
@@ -49,8 +52,9 @@
   --blue-soft: rgba(10, 132, 255, 0.16);
   --on-accent: #ffffff;
   --success-text: #30d158;
-  --warning-text: #ff9f0a;
-  --danger-text: #ff453a;
+  /* AA 批：黄字压黄 soft 底 3.75:1 → 提亮到 pastel 档（两底色均 ≥4.7） */
+  --warning-text: #ffc24d;
+  --danger-text: #ff8a80;
   --info-text: #6cb8ff;
 
   /* 驾驶舱状态灯/分段条（总览会审 BV3/BV5）：图形信号按 WCAG 1.4.11 非文本 ≥3:1 单独取值，
@@ -157,11 +161,13 @@
   --line: rgba(60, 60, 67, 0.18);
   --line-strong: rgba(60, 60, 67, 0.29);
   --text: #1d1d1f;
-  --muted: #6e6e73;
+  --muted: #55555a;
   --text-inverse: #f5f5f7;
   --muted-inverse: #a1a1a6;
 
-  --accent: #007aff;
+  --accent: #0062cc;
+  /* AA 批：白底填充与文字同值 #0062cc（5.8:1）；角色名保留以备深浅分化 */
+  --accent-text: #0062cc;
   --accent-soft: rgba(0, 122, 255, 0.1);
   --cyan: #007aff;
   --cyan-soft: rgba(0, 122, 255, 0.1);
@@ -174,8 +180,8 @@
   --blue: #007aff;
   --blue-soft: rgba(0, 122, 255, 0.1);
   --on-accent: #ffffff;
-  --success-text: #248a3d;
-  --warning-text: #b25a00;
+  --success-text: #1a6b2e;
+  --warning-text: #99500a;
   --danger-text: #d70015;
   --info-text: #0040dd;
 
