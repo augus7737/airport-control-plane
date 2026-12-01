@@ -1,3 +1,5 @@
+import { gzipSync } from "node:zlib";
+
 export function jsonResponse(reply, statusCode, payload) {
   const effectiveStatusCode =
     statusCode === 400 && payload?.message === "request body too large" ? 413 : statusCode;
@@ -9,10 +11,24 @@ export function jsonResponse(reply, statusCode, payload) {
         }
       : payload;
 
+  // 性能批（2026-12-01）：紧凑序列化（pretty-print 对机器消费是纯带宽浪费）；
+  // 大响应按客户端能力 gzip。/api/v1/probes 单集合实测 2.6MB，gzip 后 ~90KB。
+  const body = JSON.stringify(effectivePayload);
+  const acceptEncoding = reply.req?.headers?.["accept-encoding"] || "";
+  if (body.length > 1024 && /\bgzip\b/i.test(acceptEncoding)) {
+    reply.writeHead(effectiveStatusCode, {
+      "content-type": "application/json; charset=utf-8",
+      "content-encoding": "gzip",
+      vary: "Accept-Encoding",
+    });
+    reply.end(gzipSync(Buffer.from(body, "utf8")));
+    return;
+  }
+
   reply.writeHead(effectiveStatusCode, {
     "content-type": "application/json; charset=utf-8",
   });
-  reply.end(JSON.stringify(effectivePayload, null, 2));
+  reply.end(body);
 }
 
 export function textResponse(reply, statusCode, contentType, body) {

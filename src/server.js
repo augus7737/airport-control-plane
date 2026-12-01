@@ -3498,6 +3498,9 @@ function requestRequiresOperatorAuth(request, url) {
 }
 
 const server = createServer(createSafeRequestHandler(async (request, reply) => {
+  // 性能批（2026-12-01）：把 request 挂到 reply 上，让唯一 JSON 出口 jsonResponse
+  // 能自己看 Accept-Encoding 决定 gzip——避免 60+ 处 handler 各自传 request。
+  reply.req = request;
   const url = resolveRequestUrl(request);
   const operatorSession = operatorAuth.currentSession(request, { reply });
 
