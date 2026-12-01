@@ -1561,3 +1561,8 @@ a.compact-action-item:active {
     grid-template-columns: 1fr;
   }
 }
+
+/* 会审 P1：主题切换图标此前 accent 白底 4.0:1（AA 不过），用系统内文浅档 */
+#theme-preference-trigger {
+  color: var(--info-text);
+}

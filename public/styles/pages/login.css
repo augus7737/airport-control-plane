@@ -45,7 +45,8 @@ body[data-page="login"] {
   height: 56px;
   border-radius: var(--r-lg);
   border: 1px solid var(--line);
-  color: var(--accent);
+  /* 会审 P1：accent 图标压深色卡 3.2:1；--info-text 是系统内文用浅档（图形/文本双达标） */
+  color: var(--info-text);
   background: var(--surface-control);
 }
 
@@ -192,7 +193,8 @@ body[data-page="login"] .login-submit {
 body[data-page="login"] .login-submit:hover,
 body[data-page="login"] .login-submit:focus-visible {
   transform: none;
-  background: var(--accent);
+  /* 会审 P1：hover 若回原 accent，白字 3.6:1 又破线；86% 混黑仍比静置亮一档 */
+  background: color-mix(in srgb, var(--accent) 86%, #000);
   box-shadow: var(--shadow-md);
 }
 
