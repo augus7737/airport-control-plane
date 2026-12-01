@@ -276,3 +276,12 @@ body[data-page="metrics"] .metric-raw {
     grid-template-columns: 1fr;
   }
 }
+
+/* 会审 P1 空态重做：通道缺失卡片的修复入口行 */
+.metric-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}

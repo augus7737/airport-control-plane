@@ -307,7 +307,16 @@ export function createMetricsPageModule(dependencies) {
               ? `这台节点还没有可用数据：${escapeHtml(failure.error || "采集失败")}。`
               : "这台节点还没有采集记录。调度器每轮会自动采一次，也可以手动触发。"
           }</div>
-          <button class="button ghost" type="button" data-metric-collect="${escapeHtml(node.id)}">立即采集</button>
+          ${
+            // 会审 P1 空态重做：根因是执行通道缺失时，「立即采集」只会复现同一个失败——
+            // 不再提供注定失败的按钮，改给修复入口（诚实空态：缺什么、去哪修）。
+            failure && /缺少可用执行通道|unavailable|通道/i.test(`${failure.error || ""} ${failure.status || ""}`)
+              ? `<div class="metric-empty-actions">
+                  <a class="button ghost" href="/settings.html">配置平台 SSH 通道</a>
+                  <a class="table-action-pill" href="/node.html?id=${encodeURIComponent(node.id)}">查看节点详情</a>
+                </div>`
+              : `<button class="button ghost" type="button" data-metric-collect="${escapeHtml(node.id)}">立即采集</button>`
+          }
         </div>
       `;
 
@@ -376,11 +385,27 @@ export function createMetricsPageModule(dependencies) {
       return '<div class="empty">最近没有采集失败。</div>';
     }
     const items = failures
-      .map((item) => {
+      // 会审 P1：同节点同原因的重复失败此前逐条渲染（6 节点×同因=长串复制文本）；
+      // 按 节点+原因 聚合，显示次数与最近时间，保留最新一条的原始摘录。
+      .reduce((groups, item) => {
+        const key = `${item.node_id}||${item.error || item.status || "unknown"}`;
+        const prev = groups.get(key);
+        if (!prev) {
+          groups.set(key, { item, count: 1 });
+        } else {
+          prev.count += 1;
+          if (new Date(item.collected_at || 0) > new Date(prev.item.collected_at || 0)) {
+            prev.item = item;
+          }
+        }
+        return groups;
+      }, new Map())
+      .values()
+      .map(({ item, count }) => {
         const node = appState.nodes.find((candidate) => candidate.id === item.node_id);
         return `
           <div class="event">
-            <strong>${escapeHtml(node ? getNodeDisplayName(node) : item.node_id)}</strong>
+            <strong>${escapeHtml(node ? getNodeDisplayName(node) : item.node_id)}${count > 1 ? ` <span class="provider-pill">×${count}</span>` : ""}</strong>
             <p>${escapeHtml(item.error || "未知原因")}</p>
             <p class="tiny muted">${escapeHtml(formatRelativeTime(item.collected_at))} · ${escapeHtml(
               item.status || "-",
