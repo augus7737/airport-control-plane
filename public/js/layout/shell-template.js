@@ -150,7 +150,8 @@ export function createShellTemplateModule(dependencies) {
       activeKey === "overview"
         ? []
         : [
-            '<div class="chip"><span>环境</span><strong>本地控制面</strong></div>',
+            // 壳层税（2026-12-01 会审 P0-2）：删「环境：本地控制面」——静态装饰、
+            // 无数据源也不变，是顶栏折两行的主要宽度贡献者。
             '<div class="chip"><span>控制面</span><strong id="service-state">在线</strong></div>',
             '<div class="chip"><span>更新于</span><strong id="data-updated-at">—</strong></div>',
           ];
@@ -164,11 +165,10 @@ export function createShellTemplateModule(dependencies) {
       );
     }
 
-    if (activeKey !== "overview") {
-      topbarLeftChips.push(
-        `<div class="chip"><span>SSH 密钥</span><strong id="current-platform-ssh">${escapeHtml(platformSshStatusLabel())}</strong></div>`,
-      );
-    }
+    // 壳层税（2026-12-01 会审 P0-2）：顶栏芯片 ≤4。
+    // 「环境」静态装饰已删；「SSH 密钥」状态撤出顶栏——它是页面无关的全局状态，
+    // 驾驶舱火情队列与设置页已承载同一事实，顶栏再挂一份正是同屏三处 SSH 状态的病灶。
+    // 更新逻辑对缺失节点已有空守护（provisioning-modals refresh 里 if (sshChip)）。
 
     return `
     <div class="app">

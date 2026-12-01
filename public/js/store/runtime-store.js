@@ -126,6 +126,7 @@ export const appState = {
   },
   filters: {
     query: "",
+    status: "all",
     provider: "",
     region: "",
     renewal: "all",

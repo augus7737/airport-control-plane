@@ -141,6 +141,34 @@
   flex: 1 1 220px;
 }
 
+/* 壳层税（2026-12-01 会审 P0-2）：桌面端 ops 摘要卡压成一行读数带。
+   选择器以 body[data-page] 开头，稳定压过各页 CSS 的页面级覆写
+   （commonStyles 先于 pageStyles 打包，同权重会被后包赢掉）。 */
+@media (min-width: 1200px) {
+  body[data-page] .metrics-grid {
+    gap: var(--sp-2);
+    margin-top: var(--sp-3);
+  }
+
+  body[data-page] .metrics-grid .panel {
+    flex: 0 1 auto;
+    min-width: 132px;
+  }
+
+  body[data-page] .metrics-grid .panel-body {
+    padding: var(--sp-2) var(--sp-4);
+  }
+
+  body[data-page] .metrics-grid .stat-foot {
+    display: none;
+  }
+
+  body[data-page] .metrics-grid .stat-value {
+    margin-top: 2px;
+    font-size: var(--fs-4);
+  }
+}
+
 /* panel-body 全站统一 --sp-5（§4） */
 .panel-body {
   padding: var(--sp-5);
@@ -244,6 +272,8 @@ tbody tr:last-child td {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  /* 会审 P0：徽章按内容宽，不得被表格单元撑成告警色带 */
+  width: fit-content;
   min-height: 30px;
   padding: 0 var(--sp-3);
   border-radius: var(--r-pill);
@@ -402,6 +432,9 @@ tbody tr:last-child td {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
+  /* 会审 P0：动作一行化后禁止回绕（回绕一次行高翻倍） */
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 /* 行内小动作：扁平、--r-sm、按压回弹；删除阴影 */

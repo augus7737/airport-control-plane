@@ -42,11 +42,12 @@ function createCellsModule() {
 
 const node = { id: "node_demo_1", status: "active" };
 
-test("节点清单允许删除时，操作列渲染带 data-delete-node 的危险按钮", () => {
+test("节点清单允许删除时，删除项收纳在 ⋯ 菜单内且为危险动作", () => {
   const { renderNodeTableActions } = createCellsModule();
   const html = renderNodeTableActions(node, { variant: "ledger", allowDelete: true });
 
-  assert.match(html, /<button class="table-action-pill table-action-danger" type="button" data-delete-node="node_demo_1">删除<\/button>/);
+  assert.match(html, /<details class="node-row-menu node-table-action-menu">/);
+  assert.match(html, /<button class="node-row-menu-item danger" type="button" role="menuitem" data-delete-node="node_demo_1">删除<\/button>/);
 });
 
 test("默认（未开启 allowDelete）不出现删除入口——总览预览/链路页共用同一表格不受影响", () => {

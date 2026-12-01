@@ -291,13 +291,22 @@ export function createNodeTableCellsModule(dependencies = {}) {
   }
 
   function renderNodeTableActions(node, options = {}) {
+    // 会审 P0：动作一行化（打开终端 / 详情 / ⋯ 收纳危险项），行高从 105px 回到 ~48px；
+    // 删除进 ⋯ 菜单，距高频动作更远，呼应 F4 统一方言的方向。
     return `
       <div class="table-actions node-table-actions">
         <a class="table-action-primary table-action-shell" href="${nodeShellHref(node.id)}">打开终端</a>
-        <a class="table-action-inline" href="${nodeDetailHref(node.id)}">查看详情</a>
+        <a class="table-action-inline" href="${nodeDetailHref(node.id)}">详情</a>
         ${
           options.allowDelete
-            ? `<button class="table-action-pill table-action-danger" type="button" data-delete-node="${escapeHtml(node.id)}">删除</button>`
+            ? `
+              <details class="node-row-menu node-table-action-menu">
+                <summary class="table-action-pill node-table-action-more" aria-label="更多节点操作" title="更多操作">⋯</summary>
+                <div class="node-row-menu-panel" role="menu" aria-label="节点操作">
+                  <button class="node-row-menu-item danger" type="button" role="menuitem" data-delete-node="${escapeHtml(node.id)}">删除</button>
+                </div>
+              </details>
+            `
             : ""
         }
       </div>
@@ -322,11 +331,11 @@ export function createNodeTableCellsModule(dependencies = {}) {
           `
         : `
             <colgroup>
-              <col style="width:22%">
+              <col style="width:20%">
+              <col style="width:16%">
+              <col style="width:26%">
+              <col style="width:20%">
               <col style="width:18%">
-              <col style="width:28%">
-              <col style="width:18%">
-              <col style="width:14%">
             </colgroup>
           `;
     const rows = nodes

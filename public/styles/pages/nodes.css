@@ -305,6 +305,74 @@ body[data-page="nodes"] .nodes-filter-summary .button {
   font-size: var(--fs-1);
 }
 
+/* 会审 P0：筛选/台账面板内距收紧一档，表头上移 */
+body[data-page="nodes"] .nodes-filter-panel .panel-body,
+body[data-page="nodes"] .nodes-table-panel .panel-body {
+  padding: var(--sp-4) var(--sp-5);
+}
+
+/* 会审 P0：二级筛选收进浮层抽屉（blur 允许的四处之一：浮层），首屏筛选区压到一行 */
+body[data-page="nodes"] .nodes-filter-more {
+  position: relative;
+  align-self: end;
+  min-width: 0;
+}
+
+body[data-page="nodes"] .nodes-filter-more > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-control);
+  color: var(--muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body[data-page="nodes"] .nodes-filter-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-page="nodes"] .nodes-filter-more[open] > summary {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+body[data-page="nodes"] .nodes-filter-more-grid {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(460px, 86vw);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-popover);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 会审 P0：台账动作一行化，⋯ 触发器与其他 pill 等高 */
+body[data-page="nodes"] .node-table-action-menu {
+  position: relative;
+}
+
+body[data-page="nodes"] .node-table-action-more {
+  min-width: 30px;
+  padding: 0 var(--sp-2);
+  text-align: center;
+}
+
 body[data-page="nodes"] .nodes-actions-panel .panel-body {
   padding: var(--sp-5);
 }
@@ -347,7 +415,7 @@ body[data-page="nodes"] .list-table {
 
 body[data-page="nodes"] .list-table th,
 body[data-page="nodes"] .list-table td {
-  padding: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
 }
 
 body[data-page="nodes"] .list-table th {
@@ -405,9 +473,12 @@ body[data-page="nodes"] .compact-ip-tag {
 }
 
 body[data-page="nodes"] .node-table-actions {
-  display: grid;
+  /* 会审 P0：旧版把动作竖排成三行（行高 105px 的元凶），一行化后与基类一致 */
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: var(--sp-1);
-  justify-items: start;
+  white-space: nowrap;
 }
 
 body[data-page="nodes"] .table-action-primary,

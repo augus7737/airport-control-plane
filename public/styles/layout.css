@@ -289,6 +289,14 @@ button.mobile-nav-toggle {
   white-space: nowrap;
 }
 
+/* 会审 P0-2：1024–1280 档顶栏保持一行——隐藏最宽的「纳管地址」芯片
+   （同一信息在「纳管新节点」弹窗与注册令牌页均在，不构成信息丢失）。 */
+@media (max-width: 1280px) {
+  .topbar-left .chip:has(#current-bootstrap-base) {
+    display: none;
+  }
+}
+
 #service-state.is-offline {
   color: var(--red);
 }
