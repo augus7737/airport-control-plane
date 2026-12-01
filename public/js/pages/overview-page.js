@@ -497,18 +497,10 @@ export function createOverviewPageRenderer({
 
   function renderOverview(nodes) {
     cockpitFreeze = null;
-    const sortedNodes = [...nodes].sort(
-      (left, right) => getOverviewNodeTimestamp(right) - getOverviewNodeTimestamp(left),
-    );
     const { mapped: countryStats, unmappedCount: unmappedCountryCount } = splitMappableCountryStats(
       getCountryStats(nodes),
     );
     const attentionCount = buildOverviewAttentionItems(nodes).length;
-    const recentPreview = sortedNodes.slice(0, 6);
-    const previewTable =
-      recentPreview.length > 0
-        ? nodeTable(recentPreview, { variant: "preview", showPlacement: false })
-        : '<div class="empty">当前还没有节点，先执行纳管命令把第一台机器接入平台。</div>';
     const desktop = kvDetailsOpen();
 
     return `
@@ -570,21 +562,8 @@ export function createOverviewPageRenderer({
           </details>
         </aside>
       </section>
-      <section class="panel fade-up overview-table-stage">
-        <div class="panel-body">
-          <div class="panel-title">
-            <div>
-              <h3>节点预览</h3>
-              <p>最近节点的紧凑预览；完整清单与筛选在节点清单页。</p>
-            </div>
-            <div class="overview-panel-actions">
-              <div class="provider-pill">最近 ${recentPreview.length} 台</div>
-              <a class="table-action-pill" href="/nodes.html">去节点清单</a>
-            </div>
-          </div>
-          ${previewTable}
-        </div>
-      </section>
+      <!-- 会审 P1 去重：原「节点预览」6 行表与节点清单台账完全同构，删除；
+           侧栏「节点清单」+ 状态带 + 火情队列已覆盖其全部职能 -->
     `;
   }
 

@@ -989,27 +989,20 @@ export function createRoutesPageModule(dependencies) {
           <div class="route-topology">${topologyCards}</div>
         </div>
       </section>
-      <section class="grid fade-up" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:18px;">
-        <article class="panel">
-          <div class="panel-body">
-            <div class="panel-title"><div><h3>经中转节点列表</h3><p>上游链路关系见上方"中转链路分组"，或悬浮在"归属与接入"单元格查看链路摘要。</p></div></div>
-            ${
-              relayNodes.length > 0
-                ? nodeTable(relayNodes)
-                : '<div class="empty">当前没有经中转节点。</div>'
-            }
+      <!-- 会审 P1 去重：原「经中转/直连」两张 nodeTable 挤在 auto-fit 320px 栅格，
+           每格都在自己面板里横滚；合并为一张全宽台账，「归属与接入」列已区分直连/中转 -->
+      <section class="panel fade-up" style="margin-top:18px;">
+        <div class="panel-body">
+          <div class="panel-title">
+            <div><h3>路由涉及节点</h3><p>直连与经中转合并展示；上游链路关系见上方「中转链路分组」，或悬浮「归属与接入」单元格查看链路摘要。</p></div>
+            <div class="provider-pill">共 ${relayNodes.length + directNodes.length} 台</div>
           </div>
-        </article>
-        <article class="panel">
-          <div class="panel-body">
-            <div class="panel-title"><div><h3>直连节点列表</h3><p>可直接提供接入能力的节点，链路信息见"归属与接入"单元格悬浮面板。</p></div></div>
-            ${
-              directNodes.length > 0
-                ? nodeTable(directNodes)
-                : '<div class="empty">当前没有直连节点。</div>'
-            }
-          </div>
-        </article>
+          ${
+            relayNodes.length + directNodes.length > 0
+              ? nodeTable([...relayNodes, ...directNodes])
+              : '<div class="empty">当前没有参与路由的节点。</div>'
+          }
+        </div>
       </section>
     `;
   }

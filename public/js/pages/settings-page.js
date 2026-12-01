@@ -28,7 +28,7 @@ export function createSettingsPageModule({
       <section class="metrics-grid settings-metrics fade-up" aria-label="平台设置概览">
         <article class="panel"><div class="panel-body"><div class="stat-label">当前管理员</div><div class="stat-value">${escapeHtml(operatorName)}</div><div class="stat-foot">控制面网页登录身份</div></div></article>
         <article class="panel"><div class="panel-body"><div class="stat-label">鉴权状态</div><div class="stat-value">${escapeHtml(authLabel)}</div><div class="stat-foot">账号由服务器环境变量管理</div></div></article>
-        <article class="panel"><div class="panel-body"><div class="stat-label">平台 SSH</div><div class="stat-value">${escapeHtml(platformSshStatusLabel())}</div><div class="stat-foot">用于节点纳管与远程运维</div></div></article>
+        <!-- 会审 P1 去重：平台 SSH 状态卡与下方「SSH 密钥」设置行同页重复，留信息更全的设置行 -->
         <article class="panel"><div class="panel-body"><div class="stat-label">自动巡检</div><div class="stat-value">${escapeHtml(yesNo(scheduler.enabled, "已启用", "未启用"))}</div><div class="stat-foot">${escapeHtml(scheduler.running ? "调度器正在运行" : "调度器当前未运行")}</div></div></article>
       </section>
 
