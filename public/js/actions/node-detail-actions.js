@@ -77,9 +77,39 @@ export function createNodeDetailActionsModule(dependencies) {
       return false;
     }
 
+    // 删除影响预检（2026-12-02）：先问服务端"这台机器底下挂着什么"，把静态确认
+    // 升级为按实数的动态清单；预检失败不阻塞删除（退回原静态文案）。
+    let impactLines = "";
+    try {
+      const impactResponse = await fetchImpl(`/api/v1/nodes/${encodeURIComponent(nodeId)}/impact`);
+      if (impactResponse.ok) {
+        const impact = await impactResponse.json();
+        const cascade = impact?.cascade || {};
+        const parts = [];
+        if ((cascade.relay_used_by || []).length > 0) {
+          parts.push(`⚠ ${cascade.relay_used_by.length} 台节点经它中转（删除后这些节点的 relay 配置会被解绑）`);
+        }
+        if ((cascade.groups || []).length > 0) {
+          parts.push(`属于分组：${cascade.groups.join("、")}`);
+        }
+        parts.push(`连带清理：探测 ${cascade.probes ?? 0} 条、任务 ${cascade.tasks ?? 0} 条、诊断 ${cascade.diagnostics ?? 0} 条、操作记录 ${cascade.operations ?? 0} 条`);
+        if ((cascade.bootstrap_tokens_last_used || 0) > 0) {
+          parts.push(`引用它的注册令牌 ${cascade.bootstrap_tokens_last_used} 个（引用会被清除）`);
+        }
+        const suspects = impact?.warnings?.proxy_profiles || [];
+        let suspectLine = "";
+        if (suspects.length > 0) {
+          suspectLine = `\n\n⚠ 注意：有 ${suspects.length} 条协议线路的名称/备注提到这台机器（${suspects.map((p) => p.name).join("、")}），它们不会随节点删除——请手动确认是否也要下线。`;
+        }
+        impactLines = `\n\n${parts.join("；")}。${suspectLine}`;
+      }
+    } catch {
+      // 预检失败保持原静态确认文案。
+    }
+
     const confirmed = await confirmDialog({
       title: "删除节点",
-      message: `确定删除节点 ${getNodeDisplayName(node)} 吗？这会同时移除该节点的探测记录、任务记录、关联终端会话，以及相关执行历史中的该节点条目。此操作不可恢复。`,
+      message: `确定删除节点 ${getNodeDisplayName(node)} 吗？这会同时移除该节点的探测记录、任务记录、关联终端会话，以及相关执行历史中的该节点条目。此操作不可恢复。${impactLines}`,
       danger: true,
     });
     if (!confirmed) {

@@ -5,6 +5,12 @@ export function createNodesRoutes(ctx) {
   const {
     bootstrapTokenError,
     bootstrapTokenStore,
+    diagnosticStore,
+    nodeGroupStore,
+    operationStore,
+    probeStore,
+    proxyProfileStore,
+    taskStore,
     buildManualNodeRecord,
     buildNodeRecord,
     buildProbeTask,
@@ -146,6 +152,93 @@ export function createNodesRoutes(ctx) {
             probes_pruned: probesPruned,
             diagnostics_pruned: diagnosticsPruned,
             operations_pruned: operationsPruned,
+          },
+        });
+      } catch (error) {
+        jsonResponse(reply, 400, {
+          error: "bad_request",
+          message: error instanceof Error ? error.message : "unknown error",
+        });
+      }
+      return;
+    }
+
+    const nodeImpactMatch = url.pathname.match(/^\/api\/v1\/nodes\/([^/]+)\/impact$/);
+    if (request.method === "GET" && nodeImpactMatch) {
+      // 删除影响预检（2026-12-02）：删除是"直接删+连带清理"，但确认框此前是静态文案，
+      // 且协议线路(profile)与节点无外键关联——命名指向本机的线路不会被连带删除。
+      // 这里把两类都量化给前端：cascade=会被自动清理的；warnings=不会被清理、需人工确认的。
+      try {
+        const nodeId = safeDecodePathSegment(nodeImpactMatch[1]);
+        const node = nodeId ? nodeStore.get(nodeId) : null;
+        if (!node) {
+          jsonResponse(reply, 404, { error: "not_found", message: "node not found" });
+          return;
+        }
+
+        const relayUsedBy = [...nodeStore.values()]
+          .filter(
+            (candidate) =>
+              candidate.id !== nodeId &&
+              (candidate?.networking?.relay_node_id === nodeId ||
+                candidate?.management?.relay_node_id === nodeId),
+          )
+          .map((candidate) => candidate?.labels?.region
+            ? `${candidate.id}（${candidate.labels.region}）`
+            : candidate.id);
+
+        const groupNames = (nodeGroupStore || [])
+          .filter((group) => (group?.node_ids || []).includes(nodeId))
+          .map((group) => group?.name || group?.id)
+          .filter(Boolean);
+
+        const countByNode = (store) =>
+          (store || []).filter((item) => item?.node_id === nodeId).length;
+
+        const identityHints = [
+          node?.facts?.public_ipv4,
+          node?.facts?.public_ipv6,
+          node?.facts?.hostname,
+        ].filter((value) => typeof value === "string" && value.length >= 4);
+        // 命名约定常把 IP 的分隔点换成横线（如 us-144-225-247-23-vless），
+        // 只按字面 IP 匹配会漏——把点分 IPv4 的横线变体也纳入。
+        const ipv4 = String(node?.facts?.public_ipv4 || "");
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ipv4)) {
+          identityHints.push(ipv4.replaceAll(".", "-"));
+        }
+
+        const proxyProfileSuspects = (proxyProfileStore || [])
+          .filter((profile) => {
+            const blob = `${profile?.name ?? ""} ${profile?.tag ?? ""} ${profile?.note ?? ""} ${profile?.server_name ?? ""}`.toLowerCase();
+            return identityHints.some((hint) => blob.includes(String(hint).toLowerCase()));
+          })
+          .map((profile) => ({
+            id: profile.id,
+            name: profile.name || profile.id,
+            status: profile.status || null,
+            matched_by: identityHints.filter((hint) =>
+              `${profile?.name ?? ""} ${profile?.tag ?? ""} ${profile?.note ?? ""} ${profile?.server_name ?? ""}`
+                .toLowerCase()
+                .includes(String(hint).toLowerCase()),
+            ),
+          }));
+
+        jsonResponse(reply, 200, {
+          ok: true,
+          node_id: nodeId,
+          cascade: {
+            relay_used_by: relayUsedBy,
+            groups: groupNames,
+            tasks: countByNode(taskStore),
+            probes: countByNode(probeStore),
+            diagnostics: countByNode(diagnosticStore),
+            operations: countByNode(operationStore),
+            bootstrap_tokens_last_used: [...bootstrapTokenStore.values()].filter(
+              (token) => token?.last_used_node_id === nodeId,
+            ).length,
+          },
+          warnings: {
+            proxy_profiles: proxyProfileSuspects,
           },
         });
       } catch (error) {
