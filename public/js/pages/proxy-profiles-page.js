@@ -864,7 +864,7 @@ export function createProxyProfilesPageModule(dependencies) {
                     <label for="proxy-profile-hysteria2-obfs-password">HY2 混淆密码</label>
                     <input id="proxy-profile-hysteria2-obfs-password" name="hysteria2_obfs_password" value="${escapeHtml(draft.hysteria2_obfs_password)}" type="password" placeholder="可选，仅启用 salamander 时填写" />
                   </div>
-                  <div class="field" data-show-protocol="vless">
+                  <div class="field" data-show-protocol="vless" data-show-security="tls,reality">
                     <label for="proxy-profile-flow">Flow</label>
                     <input id="proxy-profile-flow" name="flow" value="${escapeHtml(draft.flow)}" placeholder="xtls-rprx-vision" />
                     <div class="field-note">VLESS 常用该字段；如果选择 VMess，发布时会自动忽略。</div>
@@ -1179,7 +1179,7 @@ export function createProxyProfilesPageModule(dependencies) {
         mux_enabled: formData.get("mux_enabled") === "on",
         server_name: String(formData.get("server_name") || "").trim() || null,
         flow:
-          protocol === "vless"
+          protocol === "vless" && effectiveSecurity !== "none"
             ? String(formData.get("flow") || "").trim() || null
             : null,
         tag: String(formData.get("tag") || "").trim() || null,

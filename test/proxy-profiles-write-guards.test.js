@@ -250,6 +250,45 @@ test("proxy-profile writes gate on sing-box template semantics", async () => {
   }
 });
 
+test("VLESS without security does not receive Vision flow by default", async () => {
+  const server = await startProbeServer();
+
+  try {
+    const created = await server.call("POST", PROFILES_PATH, {
+      name: "VLESS Plain TCP",
+      protocol: "vless",
+      transport: "tcp",
+      security: "none",
+      listen_port: 33054,
+    });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    assert.equal(created.body.profile.flow, null);
+    assert.equal(created.body.profile.security, "none");
+
+    const updated = await server.call("PATCH", profilePath(created.body.profile.id), {
+      security: "tls",
+      template: {
+        tls: {
+          certificate_path: "/etc/ssl/airport/fullchain.pem",
+          key_path: "/etc/ssl/airport/privkey.pem",
+        },
+      },
+    });
+    assert.equal(updated.status, 200, JSON.stringify(updated.body));
+    assert.equal(updated.body.profile.flow, "xtls-rprx-vision");
+
+    const reverted = await server.call("PATCH", profilePath(created.body.profile.id), {
+      security: "none",
+      flow: null,
+      template: {},
+    });
+    assert.equal(reverted.status, 200, JSON.stringify(reverted.body));
+    assert.equal(reverted.body.profile.flow, null);
+  } finally {
+    await server.stop();
+  }
+});
+
 test("POST /api/v1/proxy-profiles/:id/clone copies a profile as a draft", async () => {
   const server = await startProbeServer();
 

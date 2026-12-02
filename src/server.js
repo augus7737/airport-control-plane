@@ -2089,7 +2089,9 @@ function buildProxyProfileRecord(payload, existing = null) {
       : existing?.server_name ?? null,
     flow: hasOwn(payload, "flow")
       ? normalizeNullableString(payload.flow)
-      : existing?.flow ?? (protocol === "vless" ? "xtls-rprx-vision" : null),
+      : protocol === "vless" && security !== "none"
+        ? existing?.flow ?? "xtls-rprx-vision"
+        : null,
     mux_enabled: hasOwn(payload, "mux_enabled")
       ? Boolean(payload.mux_enabled)
       : existing?.mux_enabled ?? false,
