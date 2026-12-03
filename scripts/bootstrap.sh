@@ -1006,9 +1006,16 @@ RESPONSE="$(http_post_json "${SERVER_URL%/}/api/v1/nodes/register" "$PAYLOAD")"
 
 echo "$RESPONSE"
 
-INIT_TASK_ID="$(printf '%s\n' "$RESPONSE" | sed -n 's/.*"init_task_id": "\(task_[^"]*\)".*/\1/p' | head -n 1)"
-PUBLIC_KEY="$(printf '%s\n' "$RESPONSE" | sed -n 's/.*"public_key": "\([^"]*\)".*/\1/p' | head -n 1)"
+INIT_TASK_ID="$(printf '%s\n' "$RESPONSE" | sed -n 's/.*"init_task_id": *"\(task_[^"]*\)".*/\1/p' | head -n 1)"
+PUBLIC_KEY="$(printf '%s\n' "$RESPONSE" | sed -n 's/.*"public_key": *"\([^"]*\)".*/\1/p' | head -n 1)"
 SSH_KEY_INSTALLED=false
+
+if [ -z "$PUBLIC_KEY" ]; then
+  echo "[bootstrap] 警告：未能从注册响应中解析出平台公钥，已跳过本机公钥写入——控制面 SSH 接管将不可用。请把上面的注册响应原样反馈给控制面维护者。" >&2
+fi
+if [ -z "$INIT_TASK_ID" ]; then
+  echo "[bootstrap] 警告：未能从注册响应中解析出初始化任务 id，系统模板初始化不会触发。" >&2
+fi
 
 if [ -n "$PUBLIC_KEY" ]; then
   if install_platform_public_key "$PUBLIC_KEY" "$TARGET_SSH_USER"; then
