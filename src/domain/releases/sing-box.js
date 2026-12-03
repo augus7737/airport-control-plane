@@ -325,7 +325,10 @@ function buildTlsConfig(profile) {
       ...realityTemplate,
       enabled: true,
       handshake: {
-        ...handshake,
+        // sing-box 1.13+ 的 reality handshake 只认 server/server_port；
+        // 模板里混入的 port 键是历史脏字段，泄漏进配置会让整次发布 check 失败
+        // （2026-12-03 jp reality 首次部署实测：unknown field "port"）。
+        ...Object.fromEntries(Object.entries(handshake).filter(([key]) => key !== "port")),
         server: handshakeServer,
         server_port: handshakePort,
       },
